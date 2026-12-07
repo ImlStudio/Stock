@@ -1,143 +1,225 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Catalogue stock IML</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<title>IML Stock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: outil de travail commercial, sobre et exact, comme une fiche de stock d'entrepôt.
-   IDEA: l'étiquette carton de l'entrepôt — référence en gros, quantités en chiffres lisibles.
-   PICTURE: la grille de fiches produit elle-même, sous un bandeau de chiffres clés.
-   COLOUR/TYPE: blanc, encre #14110f, outremer #1d2bd8, jaune « à compléter » ; Spectral pour les titres, Inter pour le reste.
-   LAYOUT: bandeau date + chiffres, barre de recherche collante, grille de fiches, puis contrôles. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d6170,#9a9db0);--line:light-dark(#e2e3e8,#262838);--card:light-dark(#fff,#141627);--acc:light-dark(#1d2bd8,#8c95ff);--accbg:light-dark(#eef0ff,#1b1f45);--miss:light-dark(#fff2cc,#3a3112);--missink:light-dark(#7a5a00,#f0cf6a);--red:light-dark(#b3261e,#ff8a80)}
+/* VOICE: outil interne calme et précis, une application plutôt qu'une page.
+   IDEA: un tableau de bord de stock en verre dépoli — des panneaux arrondis posés sur un fond doux.
+   PICTURE: la grille de fiches produit, seule zone qui défile.
+   COLOUR/TYPE: gris lavande, blanc, encre ; une seule couleur, le bleu IML (--iml) ; Outfit.
+   LAYOUT: écran fixe = barre d'onglets en haut, filtres à gauche, contenu à droite qui défile seul. */
+:root{color-scheme:light dark;--iml:#1f2d7a;
+--bg:light-dark(#e9ebf2,#0e1016);--panel:light-dark(rgba(255,255,255,.72),rgba(28,31,42,.78));--solid:light-dark(#fff,#1b1e29);--card:light-dark(#fff,#191c26);
+--ink:light-dark(#15171f,#eceef5);--mute:light-dark(#6b7080,#9a9fb0);--line:light-dark(#e1e3ea,#2a2e3c);--soft:light-dark(#f2f3f7,#232736);
+--photo:light-dark(#eef0f5,#20232f);--acc:light-dark(var(--iml),#8d9bff);--accbg:light-dark(#e6e9f6,#252b52)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-.top{border-bottom:1px solid var(--line)}
-.top h1{font-size:clamp(32px,4.4vw,50px)}
-.sub{color:var(--mute);margin:.5em 0 0;max-width:70ch}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:24px}
-.kpi{background:var(--card);padding:14px 16px}.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:600}.kpi span{color:var(--mute);font-size:14px}
-.warn{margin-top:16px;background:var(--miss);color:var(--missink);border-radius:8px;padding:10px 14px;font-size:14px}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;padding:14px}
+.top{display:flex;align-items:center;gap:12px;background:var(--panel);backdrop-filter:blur(18px);border-radius:999px;padding:8px 8px 8px 20px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 30px rgba(20,24,40,.06)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.01em}
+.logo i{width:32px;height:32px;border-radius:50%;background:var(--iml);display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;font-weight:700}
+.tabs{display:flex;gap:6px;margin:0 auto;background:var(--soft);border-radius:999px;padding:4px}
+.tab{border:0;background:none;border-radius:999px;padding:9px 20px;color:var(--mute);font-weight:500;display:flex;gap:8px;align-items:center}
+.tab[aria-selected=true]{background:var(--solid);color:var(--ink);box-shadow:0 2px 10px rgba(20,24,40,.08)}
+.tab b{font-size:12px;font-weight:600;background:var(--accbg);color:var(--acc);border-radius:99px;padding:1px 8px}
+.upd{font-size:13px;color:var(--mute);text-align:right;line-height:1.3;padding-right:10px}
+.upd strong{color:var(--ink);font-weight:500}
+@media(max-width:900px){.upd{display:none}.logo span{display:none}.tab{padding:9px 14px}}
 </style>
-<header class="band top"><div class="wrap">
-  <h1>Stock IML disponible au <span id="dstock">07/12/2026</span></h1>
-  <p class="sub">Deux entrepôts réunis : Le Havre (Set Cargo, fichier du 07/12) et Rouen (GreenLog, <span id="glmaj"></span>). Une variante = une référence, jamais fusionnées. Version de test soumise à validation.</p>
-  <div class="kpis" id="kpis"></div>
-  <div class="warn" id="warn"></div>
-</div></header>
+<div class="app">
+<header class="top">
+  <div class="logo"><i>IML</i><span>Stock</span></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-v="stock">Stock</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="alertes">Alertes <b id="nal">0</b></button>
+    <button class="tab" role="tab" aria-selected="false" data-v="exports">Exports</button>
+  </nav>
+  <div class="upd" id="upd"></div>
+</header>
 
 <style>
-.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.bar input,.bar select{font:16px Inter,sans-serif;height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card);color:var(--ink)}
-.bar input{flex:1 1 260px}.dl{height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;font-size:15px;text-decoration:none}.bar select{flex:0 1 auto;max-width:100%}
-.bar input:focus-visible,.bar select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#count{color:var(--mute);font-size:14px;margin-left:auto}
-@media(max-width:600px){.bar select{flex:1 1 45%}#count{flex-basis:100%;margin:0}}
+.main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;min-height:0}
+.side{background:var(--panel);backdrop-filter:blur(18px);border-radius:28px;padding:20px 18px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.side h4{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:.04em}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{white-space:nowrap;font-size:14px;border:1px solid var(--line);background:var(--solid);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:500;min-height:44px;text-align:left}
+.chip span{font-size:12px;color:var(--mute);background:var(--soft);border-radius:8px;padding:1px 7px}
+.chip[aria-pressed=true]{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.chip[aria-pressed=true] span{background:var(--acc);color:#fff}
+.sel{width:100%;height:44px;border:1px solid var(--line);background:var(--solid);border-radius:14px;padding:0 12px;font-size:15px}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.price input{height:44px;border:1px solid var(--line);background:var(--solid);border-radius:14px;padding:0 12px;width:100%;font-size:15px}
+.price input:disabled{opacity:.55}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.reset{margin-top:auto;border:0;background:var(--soft);border-radius:14px;min-height:44px;font-weight:500}
+@media(max-width:900px){.main{grid-template-columns:1fr}.side{position:fixed;z-index:20;inset:14px auto 14px 14px;width:min(320px,88vw);transform:translateX(-110%);transition:transform .25s;box-shadow:0 20px 60px rgba(0,0,0,.2)}.side.open{transform:none}}
 </style>
-<div class="bar"><div class="wrap">
-  <input id="q" type="search" placeholder="Référence, EAN, désignation…" aria-label="Recherche">
-  <select id="fm" aria-label="Marque"><option value="">Toutes les marques</option></select>
-  <select id="fc" aria-label="Catégorie"><option value="">Toutes les catégories</option></select>
-  <select id="fe" aria-label="Entrepôt"><option value="">Tous les entrepôts</option><option value="Le Havre">Le Havre</option><option value="Rouen">Rouen</option></select>
-  <select id="fd" aria-label="Disponibilité"><option value="">Toute disponibilité</option><option>Disponible</option><option>Tout réservé</option></select>
-  <select id="so" aria-label="Tri"><option value="ref">Tri : référence</option><option value="qd">Tri : quantité décroissante</option><option value="dt">Tri : entrée la plus récente</option></select>
-  <span id="count" aria-live="polite"></span><a class="dl" href="data/stock-iml.xlsx" download>Télécharger l'Excel</a>
-</div></div>
+<div class="main" id="vstock">
+<aside class="side" id="side" aria-label="Filtres">
+  <div><h4>DISPONIBILITÉ</h4><div class="chips" data-f="st"></div></div>
+  <div><h4>ENTREPÔT</h4><div class="chips" data-f="ent"></div></div>
+  <div><h4>TRIER PAR</h4><select class="sel" id="so"><option value="az">Nom : A → Z</option><option value="qd">Stock : du plus grand</option><option value="qa">Stock : du plus petit</option><option value="mq">Marque</option></select></div>
+  <div><h4>ALERTE STOCK</h4><select class="sel" id="al"><option value="">Tout le stock</option><option value="bas">Stock bas (moins de 20)</option><option value="res">Avec réservations</option><option value="nofiche">Fiche incomplète</option></select></div>
+  <div><h4>MARQUE</h4><select class="sel" id="mq"><option value="">Toutes les marques</option></select></div>
+  <div><h4>CATÉGORIE</h4><select class="sel" id="ct"><option value="">Toutes les catégories</option></select></div>
+  <div><h4>TARIF</h4><div class="price"><input disabled placeholder="Min €" aria-label="Prix minimum"><input disabled placeholder="Max €" aria-label="Prix maximum"></div><div class="note">Disponible quand les tarifs seront validés.</div></div>
+  <button class="reset" id="reset">Réinitialiser les filtres</button>
+</aside>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.ph{aspect-ratio:4/3;background:repeating-linear-gradient(135deg,var(--accbg) 0 10px,transparent 10px 20px);display:grid;place-items:center;color:var(--mute);font-size:13px;border-bottom:1px solid var(--line)}
-.ph svg{width:46px;height:46px;opacity:.55;display:block;margin:0 auto 4px}
-.bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
-.ref{font-weight:700;font-size:17px;letter-spacing:.01em;overflow-wrap:anywhere}
-.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--accbg);color:var(--acc)}
-.tag.r{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);font-weight:600}
-.q{display:flex;align-items:baseline;gap:8px}.q b{font-size:30px;font-weight:600}.q span{color:var(--mute);font-size:14px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:14px}dt{color:var(--mute)}dd{margin:0;text-align:right}
-.mi{background:var(--miss);color:var(--missink);border-radius:6px;padding:6px 8px;font-size:13px;margin-top:auto}
-.des{font-size:14px;color:var(--mute);margin-top:-6px}.tag.ded{background:color-mix(in srgb,var(--missink) 14%,transparent);color:var(--missink)}
-dd{overflow-wrap:anywhere}
-.wh{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wh span{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between;gap:6px}.wh span.on{color:var(--ink);background:var(--accbg);border-color:transparent}
-.empty{padding:48px 0;text-align:center;color:var(--mute)}
-.more{display:block;margin:24px auto 0;height:44px;padding:0 22px;border-radius:8px;border:1px solid var(--acc);background:none;color:var(--acc);font:600 15px Inter,sans-serif;cursor:pointer}
+.content{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0}
+.tool{display:flex;gap:10px;align-items:center}
+.ttl{display:flex;align-items:baseline;gap:10px;margin-right:6px}
+.ttl h1{font-size:30px;font-weight:600;margin:0;line-height:1}
+.ttl span{font-size:13px;color:var(--mute);background:var(--panel);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.search{flex:1;display:flex;align-items:center;gap:10px;background:var(--panel);backdrop-filter:blur(18px);border-radius:999px;padding:0 18px;height:48px}
+.search input{border:0;background:none;flex:1;font-size:16px;outline:0;height:100%}
+.search svg{flex:none;opacity:.55}
+.ib{width:48px;height:48px;border-radius:50%;border:0;background:var(--panel);backdrop-filter:blur(18px);display:grid;place-items:center;flex:none}
+.ib[aria-pressed=true]{background:var(--iml);color:#fff}
+.fbtn{display:none}
+@media(max-width:900px){.fbtn{display:grid}.ttl h1{font-size:22px}.ttl span{display:none}}
+@media(max-width:600px){.tool{flex-wrap:wrap}.search{order:3;flex-basis:100%}.ttl{flex:1}}
+.scroll{overflow:auto;border-radius:28px;padding:2px 2px 20px;scrollbar-width:thin}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{background:var(--card);border-radius:24px;padding:8px;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(20,24,40,.04)}
+.ph{position:relative;aspect-ratio:16/11;border-radius:18px;background:var(--photo);display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center}
+.ph svg{display:block;margin:0 auto 4px;opacity:.45}
+.vb{position:absolute;top:10px;left:10px;background:var(--iml);color:#fff;font-size:12px;font-weight:500;border-radius:99px;padding:3px 10px}
+.wh{position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:6px}
+.wh span{font-size:11px;background:light-dark(rgba(255,255,255,.85),rgba(20,22,30,.8));backdrop-filter:blur(6px);border-radius:99px;padding:3px 9px;color:var(--mute)}
+.wh span.on{color:var(--ink);font-weight:500}
+.bd{padding:12px 10px 6px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nm{font-weight:600;font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub{font-size:13px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap}
+.sub .q{color:var(--mute)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.dot{border:1px solid var(--line);background:var(--solid);border-radius:99px;font-size:11px;padding:2px 8px;min-height:26px;color:var(--mute)}
+.dot[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.stk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.stk b{color:var(--ink);font-weight:600}
+.lo{font-weight:600;color:var(--ink);border-left:2px solid var(--ink);padding-left:6px}
+.pr{border-top:1px solid var(--line);margin-top:auto;padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pr small{display:block;font-size:10px;letter-spacing:.06em;color:var(--mute)}
+.pr div{font-weight:600;font-size:15px}
+.pr i{font-weight:400;font-style:normal;color:var(--mute);font-size:13px}
+/* vue liste */
+.list{background:var(--card);border-radius:24px;overflow:hidden}
+.list table{width:100%;border-collapse:collapse;font-size:14px}
+.list th{position:sticky;top:0;background:var(--soft);text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:12px 14px}
+.list td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:middle}
+.list td.n{text-align:right}
+.empty{padding:60px 0;text-align:center;color:var(--mute)}
+@media(max-width:600px){.list thead{display:none}.list tr{display:grid;padding:10px 0}.list td{border:0;padding:2px 14px}}
 </style>
-<main class="band"><div class="wrap"><div class="grid" id="grid"></div><button class="more" id="more" hidden>Afficher plus</button></div></main>
-
-<style>
-.ctl{border-top:1px solid var(--line)}
-.ctl h2{font-size:32px;margin-bottom:6px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin-top:20px}
-.cols h3{font-size:17px;margin:0 0 8px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
-td.n{text-align:right}
-footer{color:var(--mute);font-size:13px;padding:0 max(5vw,16px) 40px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-</style>
-<section class="band ctl"><div class="wrap">
-  <h2>Contrôles du fichier</h2>
-  <p class="sub" id="ctlsub"></p>
-  <div class="cols">
-    <div><h3>Mouvements au Havre depuis le fichier précédent</h3><table class="stack" id="tm"></table></div>
-    <div><h3>Anomalies signalées</h3><table class="stack" id="ta"></table></div>
-    <div><h3>Lignes exclues du catalogue</h3><table class="stack" id="tx"></table></div>
+<section class="content">
+  <div class="tool">
+    <button class="ib fbtn" id="fbtn" aria-label="Filtres"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
+    <div class="ttl"><h1>Produits</h1><span id="tot"></span></div>
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Référence, EAN, nom du produit…" aria-label="Rechercher"></label>
+    <button class="ib" id="vl" aria-pressed="false" aria-label="Vue liste"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+    <button class="ib" id="vg" aria-pressed="true" aria-label="Vue grille"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
   </div>
-</div></section>
-<footer><div class="wrap">Stock : Set Cargo FICHIERSTOCK_IML_07122026.xlsx (Le Havre) et Google Sheet « IML - Stock ShippingBo » (Rouen, stock GreenLog ; les stocks négatifs sont ramenés à 0 et signalés). Fiches produit : libellés et EAN ShippingBo, Classeur1.xlsx (offres RUPP, 02/2026) et IML GROUP – TARIFS BAGAGERIE.xlsx (2025), lus sans modification ; chaque EAN est contrôlé. Pièces au Havre = cartons disponibles × pièces par carton (onglet BA IML). Mise à jour automatique prévue après validation.</div></footer>
+  <div class="scroll" id="scr"><div id="out"><div class="empty">Chargement du stock…</div></div></div>
+</section>
+</div>
 
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script>fetch('data/stock.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{
+<style>
+.page{display:none;min-height:0;background:var(--panel);backdrop-filter:blur(18px);border-radius:28px;overflow:auto;padding:28px}
+.page h2{font-size:26px;font-weight:600;margin:0 0 6px}
+.page p{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.page table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:18px;overflow:hidden}
+.page th{text-align:left;color:var(--mute);font-weight:500;font-size:12px;padding:12px 14px;background:var(--soft)}
+.page td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ex .bx{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.ex .bx b{font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;border-radius:999px;background:var(--iml);color:#fff;text-decoration:none;font-weight:600;padding:0 22px;align-self:flex-start}
+@media(max-width:600px){.page{padding:18px}.page thead{display:none}.page tr{display:grid;padding:8px 0}.page td{border:0;padding:2px 14px}}
+</style>
+<section class="page" id="valertes"><h2>Alertes</h2><p>Les problèmes repérés dans les fichiers des entrepôts. Rien n'est corrigé automatiquement : chaque ligne est à vérifier à la source.</p><table id="tal"></table></section>
+<section class="page" id="vexports"><h2>Exports</h2><p>Le fichier Excel du jour, une ligne par référence, avec les deux entrepôts.</p>
+  <div class="ex"><div class="bx"><b>Excel du jour</b><span id="exd" style="color:var(--mute)"></span><a class="btn" href="data/stock-iml.xlsx" download>Télécharger l'Excel</a></div>
+  <div class="bx"><b>Sources</b><span id="exs" style="color:var(--mute);font-size:14px"></span></div></div></section>
+</div>
+
+<script>{
+const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null?'–':Number(n).toLocaleString('fr-FR');
-const fd=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'–';
-const FIELDS=[['des','Désignation'],['marque','Marque'],['cat','Catégorie'],['taille','Tailles'],['ean','EAN'],['prix','Tarif validé'],['photo','Photo']];
-const P=D.R.map(r=>({...r,prix:null,photo:null}));
-const $=id=>document.getElementById(id);
-$('glmaj').textContent=D.GL.replace(/^Mise à jour : /,'mis à jour le ').replace(/ \(.*$/,'');
-const sum=k=>P.reduce((a,p)=>a+(p[k]||0),0);
-$('kpis').innerHTML=[[P.length,'références'],[sum('pd'),'pièces disponibles'],[sum('lh'),'au Havre'],[sum('ro'),'à Rouen'],[sum('lhr'),'pièces réservées (Le Havre)']]
- .map(([v,l])=>`<div class="kpi"><b class="num">${fmt(v)}</b><span>${l}</span></div>`).join('');
-const opts=(id,vals)=>{$(id).insertAdjacentHTML('beforeend',vals.map(v=>`<option>${esc(v)}</option>`).join(''))};
-const uniq=k=>[...new Set(P.map(p=>p[k]??'Non renseignée'))].sort();
-opts('fm',uniq('marque'));opts('fc',uniq('cat'));
-const PH='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28" rx="3"/><circle cx="18" cy="21" r="4"/><path d="M8 36l11-10 8 7 6-5 9 8"/></svg>';
-let page=60,list=[];
-function card(p){
-  const miss=FIELDS.filter(([k])=>p[k]==null).map(([,l])=>l).concat(p.mded?['Marque à confirmer']:[]);
-  return `<article class="c"><div class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<div>${PH}Photo à fournir</div>`}</div><div class="bd">
-  <div class="ref">${esc(p.ref)}</div>
-  <div class="des">${esc(p.des??'Désignation à compléter')}</div>
-  <div class="tags"><span class="tag${p.mded?' ded':''}" title="${p.mded?'Marque déduite du préfixe de la référence, à confirmer':''}">${esc(p.marque??'Marque à compléter')}${p.mded?' ?':''}</span>${p.cat?`<span class="tag">${esc(p.cat.replace('Bagagerie – ',''))}</span>`:''}${p.coul?`<span class="tag">${esc(p.coul)}</span>`:''}${p.st!=='Disponible'?`<span class="tag r">${esc(p.st)}</span>`:''}</div>
-  <div class="q"><b class="num">${fmt(p.pd)}</b><span>pièces disponibles</span></div>
-  <div class="wh"><span class="${p.lh>0?'on':''}">Le Havre <b class="num">${fmt(p.lh)}</b></span><span class="${p.ro>0?'on':''}">Rouen <b class="num">${fmt(p.ro)}</b></span></div>
-  <dl>${p.lhr?`<dt>Réservé (Le Havre)</dt><dd class="num">${fmt(p.lhr)} pcs</dd>`:''}<dt>EAN lot</dt><dd class="num">${esc(p.ean??'–')}</dd>${p.taille?`<dt>Tailles</dt><dd>${esc(p.taille)}</dd>`:''}${p.carac?`<dt>Détails</dt><dd>${esc(p.carac)}</dd>`:''}<dt>Tarif commercial</dt><dd>${p.prix?esc(p.prix):'<i>en attente de validation</i>'}</dd>${p.dt?`<dt>Entrée Le Havre</dt><dd>${fd(p.dt)}</dd>`:''}</dl>
-  ${miss.length?`<div class="mi">À compléter : ${esc(miss.join(', '))}</div>`:''}</div></article>`}
-function run(reset){
-  const q=$('q').value.trim().toLowerCase(),m=$('fm').value,c=$('fc').value,f=$('fe').value,d=$('fd').value,so=$('so').value;
-  list=P.filter(p=>(!q||[p.ref,p.ean,p.eanu,p.des].some(v=>v&&String(v).toLowerCase().includes(q)))&&(!m||(p.marque??'Non renseignée')===m)&&(!c||(p.cat??'Non renseignée')===c)&&(!f||(f==='Le Havre'?p.lh>0||p.lhr>0:p.ro>0))&&(!d||p.st===d));
-  list.sort(so==='qd'?(a,b)=>(b.pd||0)-(a.pd||0):so==='dt'?(a,b)=>b.dt.localeCompare(a.dt):(a,b)=>a.ref.localeCompare(b.ref));
-  if(reset)page=60;
-  $('grid').innerHTML=list.length?list.slice(0,page).map(card).join(''):'<div class="empty">Aucune référence ne correspond à ces critères.</div>';
-  $('more').hidden=list.length<=page;
-  $('count').textContent=`${list.length} référence${list.length>1?'s':''} · ${fmt(list.reduce((a,p)=>a+((f==='Le Havre'?p.lh:f==='Rouen'?p.ro:p.pd)||0),0))} pièces${f?' à '.replace('à','au').replace('au ','')+(f==='Rouen'?' à Rouen':' au Havre'):''}`;
-  try{localStorage.setItem('imlf',JSON.stringify({q:$('q').value,m,c,f,d,so}))}catch(e){}
-}
-try{const s=JSON.parse(localStorage.getItem('imlf')||'null');if(s){$('q').value=s.q||'';$('fm').value=s.m||'';$('fc').value=s.c||'';$('fe').value=s.f||'';$('fd').value=s.d||'';$('so').value=s.so||'ref'}}catch(e){}
-['q','fm','fc','fe','fd','so'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>run(true)));
-$('more').addEventListener('click',()=>{page+=60;run(false)});
-run(true);
-{const n=k=>P.filter(p=>p[k]).length;$('warn').innerHTML=`<strong>Fiches avec EAN : ${n('ean')} références sur ${P.length}.</strong> EAN, libellés et caractéristiques viennent de ShippingBo et des fichiers commerciaux, sans rien inventer. ${P.filter(p=>p.mded).length} marques sont déduites du préfixe de la référence (marquées « ? »). Tarifs commerciaux en attente de validation par Michael Soultan, photos à fournir.`}
-$('ctlsub').textContent=`${D.M.length} mouvement(s), ${D.A.length} anomalie(s) et ${D.X.length} ligne(s) hors catalogue sur ce fichier.`;
-$('tm').innerHTML='<thead><tr><th>Référence</th><th>Avant</th><th>Maintenant</th><th>Écart</th></tr></thead>'+D.M.map(([r,t,a,b])=>`<tr><td>${esc(r)}</td><td class="n num">${fmt(a)}</td><td class="n num">${fmt(b)}</td><td class="n num">${b!=null&&a!=null?(b-a>0?'+':'')+fmt(b-a):esc(t)}</td></tr>`).join('');
-$('ta').innerHTML='<thead><tr><th>Référence</th><th>Contrôle</th><th>Détail</th></tr></thead>'+D.A.map(a=>`<tr><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td>${esc(a[2])}</td></tr>`).join('');
-$('tx').innerHTML='<thead><tr><th>Libellé</th><th>Motif</th><th>Pièces</th></tr></thead>'+D.X.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="n num">${fmt(x[2])}</td></tr>`).join('');
-});</script>
+const COLORS=new Set('BLK NAV RED SILVER SILV SILVE SLV CHA DRE FSH PGD ORA BLU BLUK BLUG BLUC BGRY DGR DYWL DYLW YLW PNK PKB MIN MNT SAP IVO DIV LME LEM LIME ROC ROS VEU BLEU BLEUC DORA DGREEN JAUF LOR TUR TUF DBG LBL ORP GRY GRS NOR WHT WHI BGE BRW SAB TERRA NUD REDP CHO BPT GYF PBL BEIGE ASSO ASS AS'.split(' '));
+const LOW=20;
+function group(ref){const i=ref.lastIndexOf('-');if(i<0)return[ref,''];const m=ref.slice(0,i),v=ref.slice(i+1);
+  if(COLORS.has(v))return[m,v];const t=v.match(/^(\d{1,2}|XL|TKG|TK|MT|WHL|WHR|S|M|L)(.+)$/);
+  if(t&&(COLORS.has(t[2])||t[2].length>=3))return[m+'-'+t[1],t[2]];return[ref,''];}
+let D,G=[],view='grid',S={st:'',ent:''},pick={};
+function load(){fetch('data/stock.json',{cache:'no-store'}).then(r=>r.json()).then(init).catch(()=>{$('out').innerHTML='<div class="empty">Impossible de charger les données.</div>'})}
+function init(d){D=d;
+  const by={};for(const p of d.R){const[g,c]=group(p.ref);p.col=c||p.coul||p.ref;(by[g]=by[g]||[]).push(p)}
+  G=Object.entries(by).map(([k,v])=>{v.sort((a,b)=>b.pd-a.pd);return{k,v,pd:v.reduce((a,p)=>a+p.pd,0),lh:v.reduce((a,p)=>a+p.lh,0),ro:v.reduce((a,p)=>a+p.ro,0)}});
+  $('upd').innerHTML=`Le Havre <strong>${esc(d.LH||'07/12/2026')}</strong><br>Rouen <strong>${esc((d.GL||'').replace(/^Mise à jour : /,'').replace(/ heure.*$/,''))}</strong>`;
+  $('nal').textContent=d.A.length;
+  const opts=(id,vals)=>$(id).insertAdjacentHTML('beforeend',vals.map(v=>`<option>${esc(v)}</option>`).join(''));
+  opts('mq',[...new Set(d.R.map(p=>p.marque).filter(Boolean))].sort());opts('ct',[...new Set(d.R.map(p=>p.cat).filter(Boolean))].sort());
+  $('tal').innerHTML='<thead><tr><th>Référence</th><th>Problème</th><th>Détail</th></tr></thead>'+d.A.map(a=>`<tr><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td>${esc(a[2])}</td></tr>`).join('');
+  $('exd').textContent=`Stock au ${d.LH||'07/12/2026'} · ${d.R.length} références`;
+  $('exs').textContent='Le Havre : fichier Set Cargo reçu par mail. Rouen : fichier ShippingBo (stock GreenLog). Fiches produit : fichiers commerciaux IML, lus sans modification.';
+  run()}
+function chips(){const base=filt({skip:true});
+  const cnt={st:{'':base.length,Disponible:0,'Tout réservé':0,Bas:0},ent:{'':base.length,'Le Havre':0,Rouen:0}};
+  for(const p of base){if(p.pd>0)cnt.st.Disponible++;if(p.st!=='Disponible')cnt.st['Tout réservé']++;if(p.pd>0&&p.pd<LOW)cnt.st.Bas++;if(p.lh>0||p.lhr>0)cnt.ent['Le Havre']++;if(p.ro>0)cnt.ent.Rouen++}
+  const lab={st:[['','Tous'],['Disponible','Disponible'],['Tout réservé','Réservé'],['Bas','Stock bas']],ent:[['','Tous'],['Le Havre','Le Havre'],['Rouen','Rouen']]};
+  for(const f of['st','ent'])document.querySelector(`[data-f=${f}]`).innerHTML=lab[f].map(([v,l])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${S[f]===v}">${l}<span>${fmt(cnt[f][v])}</span></button>`).join('')}
+function filt(o={}){const q=$('q').value.trim().toLowerCase(),mq=$('mq').value,ct=$('ct').value,al=$('al').value;
+  return D.R.filter(p=>(!q||[p.ref,p.ean,p.eanu,p.des].some(v=>v&&String(v).toLowerCase().includes(q)))&&(!mq||p.marque===mq)&&(!ct||p.cat===ct)
+   &&(!al||(al==='bas'?p.pd>0&&p.pd<LOW:al==='res'?p.lhr>0:!(p.des&&p.ean&&p.marque)))
+   &&(o.skip||((!S.st||(S.st==='Disponible'?p.pd>0:S.st==='Bas'?p.pd>0&&p.pd<LOW:p.st!=='Disponible'))&&(!S.ent||(S.ent==='Le Havre'?p.lh>0||p.lhr>0:p.ro>0)))))}
+const PH='<svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28" rx="4"/><circle cx="18" cy="21" r="4"/><path d="M8 36l11-10 8 7 6-5 9 8"/></svg>';
+const qty=p=>S.ent==='Le Havre'?p.lh:S.ent==='Rouen'?p.ro:p.pd;
+function card(g){const p=g.v.find(x=>x.ref===pick[g.k])||g.v[0];
+  return `<article class="c"><div class="ph"><div>${PH}Photo à fournir</div>${g.v.length>1?`<span class="vb">${g.v.length} variantes</span>`:''}
+   <div class="wh"><span class="${p.lh>0?'on':''}">Le Havre <b class="num">${fmt(p.lh)}</b></span><span class="${p.ro>0?'on':''}">Rouen <b class="num">${fmt(p.ro)}</b></span></div></div>
+   <div class="bd"><div class="nm">${esc(p.des||p.ref)}</div>
+   <div class="sub"><span>${esc(p.marque||'Marque à confirmer')}${p.mded?' ?':''}</span>·<span>${esc(p.ref)}</span></div>
+   ${g.v.length>1?`<div class="dots">${g.v.map(x=>`<button class="dot" data-g="${esc(g.k)}" data-r="${esc(x.ref)}" aria-pressed="${x.ref===p.ref}" title="${esc(x.ref)}${x.coul?' · '+esc(x.coul):''} · ${fmt(x.pd)} pcs">${esc(x.col)}</button>`).join('')}</div>`:''}
+   <div class="stk"><span>En stock : <b class="num">${fmt(p.pd)}</b></span>${p.pd>0&&p.pd<LOW?'<span class="lo">bas</span>':''}${p.st!=='Disponible'?'<span class="lo">tout réservé</span>':''}${p.lhr?`<span>· ${fmt(p.lhr)} réservés</span>`:''}</div>
+   <div class="pr"><div><small>TARIF COMMERCIAL</small><i>à valider</i></div><div><small>EAN</small><span class="num" style="font-weight:500;font-size:13px">${esc(p.ean||'à fournir')}</span></div></div></div></article>`}
+function run(){if(!D)return;chips();
+  const rows=filt(),keep=new Set(rows.map(p=>p.ref)),so=$('so').value;
+  if(view==='grid'){let gs=G.map(g=>({...g,v:g.v.filter(p=>keep.has(p.ref))})).filter(g=>g.v.length);
+    gs.forEach(g=>{g.q=g.v.reduce((a,p)=>a+qty(p),0);g.n=(g.v[0].des||g.k)});
+    gs.sort(so==='qd'?(a,b)=>b.q-a.q:so==='qa'?(a,b)=>a.q-b.q:so==='mq'?(a,b)=>(a.v[0].marque||'~').localeCompare(b.v[0].marque||'~')||a.n.localeCompare(b.n):(a,b)=>a.n.localeCompare(b.n,'fr'));
+    $('out').innerHTML=gs.length?`<div class="grid">${gs.slice(0,lim).map(card).join('')}</div>${gs.length>lim?'<div class="empty">Faites défiler pour voir la suite…</div>':''}`:'<div class="empty">Aucun produit ne correspond à ces filtres.</div>';
+    more=gs.length>lim;
+  }else{const r=[...rows].sort(so==='qd'?(a,b)=>qty(b)-qty(a):so==='qa'?(a,b)=>qty(a)-qty(b):so==='mq'?(a,b)=>(a.marque||'~').localeCompare(b.marque||'~'):(a,b)=>(a.des||a.ref).localeCompare(b.des||b.ref,'fr'));
+    $('out').innerHTML=r.length?`<div class="list"><table><thead><tr><th>Produit</th><th>Référence</th><th>Marque</th><th>EAN</th><th>Le Havre</th><th>Rouen</th><th>Total</th><th>Tarif</th></tr></thead><tbody>${r.slice(0,lim).map(p=>`<tr><td>${esc(p.des||'–')}</td><td>${esc(p.ref)}</td><td>${esc(p.marque||'–')}</td><td class="num">${esc(p.ean||'–')}</td><td class="n num">${fmt(p.lh)}</td><td class="n num">${fmt(p.ro)}</td><td class="n num"><b>${fmt(p.pd)}</b></td><td style="color:var(--mute)">à valider</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aucun produit ne correspond à ces filtres.</div>';
+    more=r.length>lim}
+  $('tot').textContent=`${fmt(rows.length)} références · ${fmt(rows.reduce((a,p)=>a+qty(p),0))} pièces`;
+  try{localStorage.setItem('imlf2',JSON.stringify({S,q:$('q').value,mq:$('mq').value,ct:$('ct').value,al:$('al').value,so,view}))}catch(e){}}
+let lim=60,more=false;
+$('scr').addEventListener('scroll',()=>{const s=$('scr');if(more&&s.scrollTop+s.clientHeight>s.scrollHeight-400){lim+=60;run()}});
+document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S[el.dataset.f]=b.dataset.v;lim=60;run()}));
+['q','mq','ct','al','so'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>{lim=60;$('scr').scrollTop=0;run()}));
+$('out').addEventListener('click',e=>{const b=e.target.closest('.dot');if(!b)return;pick[b.dataset.g]=b.dataset.r;run()});
+const setView=v=>{view=v;$('vg').setAttribute('aria-pressed',v==='grid');$('vl').setAttribute('aria-pressed',v==='list');lim=60;run()};
+$('vg').addEventListener('click',()=>setView('grid'));$('vl').addEventListener('click',()=>setView('list'));
+$('reset').addEventListener('click',()=>{S={st:'',ent:''};['q','mq','ct','al'].forEach(id=>$(id).value='');$('so').value='az';lim=60;run()});
+$('fbtn').addEventListener('click',()=>$('side').classList.toggle('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#side,#fbtn'))$('side').classList.remove('open')});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+  $('vstock').style.display=t.dataset.v==='stock'?'':'none';for(const v of['alertes','exports'])$('v'+v).style.display=t.dataset.v===v?'block':'none'}));
+try{const s=JSON.parse(localStorage.getItem('imlf2')||'null');if(s){S=s.S||S;$('q').value=s.q||'';$('so').value=s.so||'az';$('al').value=s.al||'';view=s.view||'grid';
+  setTimeout(()=>{$('mq').value=s.mq||'';$('ct').value=s.ct||'';setView(view)},0)}}catch(e){}
+load();
+}</script>
 </body></html>
