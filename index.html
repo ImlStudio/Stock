@@ -41,7 +41,7 @@ button{cursor:pointer}
   <div class="logo"><i>IML</i><span>Stock</span></div>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-v="stock">Stock</button>
-    <button class="tab" role="tab" aria-selected="false" data-v="alertes">Alertes <b id="nal">0</b></button>
+    <button class="tab" role="tab" aria-selected="false" data-v="alertes">Alertes</button>
     <button class="tab" role="tab" aria-selected="false" data-v="exports">Exports</button>
   </nav>
   <div class="upd" id="upd"></div>
@@ -69,10 +69,10 @@ button{cursor:pointer}
   <div><h4>DISPONIBILITÉ</h4><div class="chips" data-f="st"></div></div>
   <div><h4>ENTREPÔT</h4><div class="chips" data-f="ent"></div></div>
   <div><h4>TRIER PAR</h4><select class="sel" id="so"><option value="az">Nom : A → Z</option><option value="qd">Stock : du plus grand</option><option value="qa">Stock : du plus petit</option><option value="mq">Marque</option></select></div>
-  <div><h4>ALERTE STOCK</h4><select class="sel" id="al"><option value="">Tout le stock</option><option value="bas">Stock bas (moins de 20)</option><option value="res">Avec réservations</option><option value="nofiche">Fiche incomplète</option></select></div>
+  <div><h4>ALERTE STOCK</h4><select class="sel" id="al"><option value="">Tout le stock</option><option value="bas">Stock bas (moins de 20)</option><option value="res">Avec réservations</option></select></div>
   <div><h4>MARQUE</h4><select class="sel" id="mq"><option value="">Toutes les marques</option></select></div>
   <div><h4>CATÉGORIE</h4><select class="sel" id="ct"><option value="">Toutes les catégories</option></select></div>
-  <div><h4>TARIF</h4><div class="price"><input disabled placeholder="Min €" aria-label="Prix minimum"><input disabled placeholder="Max €" aria-label="Prix maximum"></div><div class="note">Disponible quand les tarifs seront validés.</div></div>
+  <div><h4>TARIF</h4><div class="price"><input id="pmin" type="number" min="0" inputmode="decimal" placeholder="Min €" aria-label="Prix minimum"><input id="pmax" type="number" min="0" inputmode="decimal" placeholder="Max €" aria-label="Prix maximum"></div></div>
   <button class="reset" id="reset">Réinitialiser les filtres</button>
 </aside>
 
@@ -93,31 +93,34 @@ button{cursor:pointer}
 .scroll{overflow:auto;border-radius:28px;padding:2px 2px 20px;scrollbar-width:thin}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .c{background:var(--card);border-radius:24px;padding:8px;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(20,24,40,.04)}
-.ph{position:relative;aspect-ratio:16/11;border-radius:18px;background:var(--photo);display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center}
-.ph svg{display:block;margin:0 auto 4px;opacity:.45}
-.vb{position:absolute;top:10px;left:10px;background:var(--iml);color:#fff;font-size:12px;font-weight:500;border-radius:99px;padding:3px 10px}
-.wh{position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:6px}
-.wh span{font-size:11px;background:light-dark(rgba(255,255,255,.85),rgba(20,22,30,.8));backdrop-filter:blur(6px);border-radius:99px;padding:3px 9px;color:var(--mute)}
-.wh span.on{color:var(--ink);font-weight:500}
-.bd{padding:12px 10px 6px;display:flex;flex-direction:column;gap:6px;flex:1}
-.nm{font-weight:600;font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sub{font-size:13px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap}
-.sub .q{color:var(--mute)}
-.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
-.dot{border:1px solid var(--line);background:var(--solid);border-radius:99px;font-size:11px;padding:2px 8px;min-height:26px;color:var(--mute)}
-.dot[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
-.stk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
-.stk b{color:var(--ink);font-weight:600}
-.lo{font-weight:600;color:var(--ink);border-left:2px solid var(--ink);padding-left:6px}
-.pr{border-top:1px solid var(--line);margin-top:auto;padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pr small{display:block;font-size:10px;letter-spacing:.06em;color:var(--mute)}
-.pr div{font-weight:600;font-size:15px}
-.pr i{font-weight:400;font-style:normal;color:var(--mute);font-size:13px}
+.c{cursor:pointer;transition:transform .15s}.c:hover{transform:translateY(-2px)}
+.ph{aspect-ratio:1/1;border-radius:18px;background:var(--photo);display:grid;place-items:center;color:var(--mute)}
+.ph svg{opacity:.35}
+.bd{padding:12px 8px 6px;display:flex;flex-direction:column;gap:8px;flex:1}
+.nm{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right}
+.pr{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-weight:600;font-size:17px}
+.dw{position:fixed;inset:0;z-index:30;background:rgba(15,18,28,.25);opacity:0;pointer-events:none;transition:opacity .2s}
+.dw.on{opacity:1;pointer-events:auto}
+.dtl{position:absolute;top:14px;right:14px;bottom:14px;width:min(440px,calc(100vw - 28px));background:var(--solid);border-radius:28px;padding:20px;overflow:auto;transform:translateX(30px);transition:transform .2s;display:flex;flex-direction:column;gap:14px}
+.dw.on .dtl{transform:none}
+.dtl .x{position:absolute;top:28px;right:28px;z-index:1;background:var(--solid)}
+.dtl .big{aspect-ratio:4/3;flex:none}
+.dtl h3{margin:4px 0 0;font-size:21px;font-weight:600;line-height:1.2}
+.dtl .ref{color:var(--mute);font-size:14px;margin-top:-8px}
+.dtl .pr{border:0;padding:0;margin:0;font-size:24px}
+.stk3{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.stk3 div{background:var(--soft);border-radius:16px;padding:10px 12px}
+.stk3 small{display:block;color:var(--mute);font-size:12px}.stk3 b{font-size:19px;font-weight:600}
+.dtl .kv{font-size:14px;gap:10px 16px;border-top:1px solid var(--line);padding-top:14px}
+.dtl .kv dd{text-align:left}
+.cp{border:1px solid var(--line);background:none;border-radius:99px;font-size:12px;padding:2px 10px;margin-left:6px;min-height:28px}
 /* vue liste */
 .list{background:var(--card);border-radius:24px;overflow:hidden}
 .list table{width:100%;border-collapse:collapse;font-size:14px}
 .list th{position:sticky;top:0;background:var(--soft);text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:12px 14px}
-.list td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:middle}
+.list tr[data-r]{cursor:pointer}.list td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:middle}
 .list td.n{text-align:right}
 .empty{padding:60px 0;text-align:center;color:var(--mute)}
 @media(max-width:600px){.list thead{display:none}.list tr{display:grid;padding:10px 0}.list td{border:0;padding:2px 14px}}
@@ -137,7 +140,7 @@ button{cursor:pointer}
 <style>
 .page{display:none;min-height:0;background:var(--panel);backdrop-filter:blur(18px);border-radius:28px;overflow:auto;padding:28px}
 .page h2{font-size:26px;font-weight:600;margin:0 0 6px}
-.page p{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.page h2{margin-bottom:18px}
 .page table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:18px;overflow:hidden}
 .page th{text-align:left;color:var(--mute);font-weight:500;font-size:12px;padding:12px 14px;background:var(--soft)}
 .page td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
@@ -147,73 +150,75 @@ button{cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:46px;border-radius:999px;background:var(--iml);color:#fff;text-decoration:none;font-weight:600;padding:0 22px;align-self:flex-start}
 @media(max-width:600px){.page{padding:18px}.page thead{display:none}.page tr{display:grid;padding:8px 0}.page td{border:0;padding:2px 14px}}
 </style>
-<section class="page" id="valertes"><h2>Alertes</h2><p>Les problèmes repérés dans les fichiers des entrepôts. Rien n'est corrigé automatiquement : chaque ligne est à vérifier à la source.</p><table id="tal"></table></section>
-<section class="page" id="vexports"><h2>Exports</h2><p>Le fichier Excel du jour, une ligne par référence, avec les deux entrepôts.</p>
+<div class="dw" id="dw"><div class="dtl" id="dt" role="dialog" aria-label="Fiche produit"></div></div>
+<section class="page" id="valertes"><h2>Alertes</h2><table id="tal"></table></section>
+<section class="page" id="vexports"><h2>Exports</h2>
   <div class="ex"><div class="bx"><b>Excel du jour</b><span id="exd" style="color:var(--mute)"></span><a class="btn" href="data/stock-iml.xlsx" download>Télécharger l'Excel</a></div>
-  <div class="bx"><b>Sources</b><span id="exs" style="color:var(--mute);font-size:14px"></span></div></div></section>
+  </div></section>
 </div>
 
 <script>{
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null?'–':Number(n).toLocaleString('fr-FR');
-const COLORS=new Set('BLK NAV RED SILVER SILV SILVE SLV CHA DRE FSH PGD ORA BLU BLUK BLUG BLUC BGRY DGR DYWL DYLW YLW PNK PKB MIN MNT SAP IVO DIV LME LEM LIME ROC ROS VEU BLEU BLEUC DORA DGREEN JAUF LOR TUR TUF DBG LBL ORP GRY GRS NOR WHT WHI BGE BRW SAB TERRA NUD REDP CHO BPT GYF PBL BEIGE ASSO ASS AS'.split(' '));
 const LOW=20;
-function group(ref){const i=ref.lastIndexOf('-');if(i<0)return[ref,''];const m=ref.slice(0,i),v=ref.slice(i+1);
-  if(COLORS.has(v))return[m,v];const t=v.match(/^(\d{1,2}|XL|TKG|TK|MT|WHL|WHR|S|M|L)(.+)$/);
-  if(t&&(COLORS.has(t[2])||t[2].length>=3))return[m+'-'+t[1],t[2]];return[ref,''];}
-let D,G=[],view='grid',S={st:'',ent:''},pick={};
+let D,view='grid',S={st:'',ent:''};
 function load(){fetch('data/stock.json',{cache:'no-store'}).then(r=>r.json()).then(init).catch(()=>{$('out').innerHTML='<div class="empty">Impossible de charger les données.</div>'})}
 function init(d){D=d;
-  const by={};for(const p of d.R){const[g,c]=group(p.ref);p.col=c||p.coul||p.ref;(by[g]=by[g]||[]).push(p)}
-  G=Object.entries(by).map(([k,v])=>{v.sort((a,b)=>b.pd-a.pd);return{k,v,pd:v.reduce((a,p)=>a+p.pd,0),lh:v.reduce((a,p)=>a+p.lh,0),ro:v.reduce((a,p)=>a+p.ro,0)}});
-  $('upd').innerHTML=`Le Havre <strong>${esc(d.LH||'07/12/2026')}</strong><br>Rouen <strong>${esc((d.GL||'').replace(/^Mise à jour : /,'').replace(/ heure.*$/,''))}</strong>`;
-  $('nal').textContent=d.A.length;
-  const opts=(id,vals)=>$(id).insertAdjacentHTML('beforeend',vals.map(v=>`<option>${esc(v)}</option>`).join(''));
+  for(const p of d.R)p.prix=p.prix??0;
+  $('upd').innerHTML=`Mis à jour le <strong>${esc(d.LH||'07/12/2026')}</strong>`;
+    const opts=(id,vals)=>$(id).insertAdjacentHTML('beforeend',vals.map(v=>`<option>${esc(v)}</option>`).join(''));
   opts('mq',[...new Set(d.R.map(p=>p.marque).filter(Boolean))].sort());opts('ct',[...new Set(d.R.map(p=>p.cat).filter(Boolean))].sort());
   $('tal').innerHTML='<thead><tr><th>Référence</th><th>Problème</th><th>Détail</th></tr></thead>'+d.A.map(a=>`<tr><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td>${esc(a[2])}</td></tr>`).join('');
-  $('exd').textContent=`Stock au ${d.LH||'07/12/2026'} · ${d.R.length} références`;
-  $('exs').textContent='Le Havre : fichier Set Cargo reçu par mail. Rouen : fichier ShippingBo (stock GreenLog). Fiches produit : fichiers commerciaux IML, lus sans modification.';
+  $('exd').textContent=`Stock au ${d.LH||'07/12/2026'}`;
   run()}
 function chips(){const base=filt({skip:true});
   const cnt={st:{'':base.length,Disponible:0,'Tout réservé':0,Bas:0},ent:{'':base.length,'Le Havre':0,Rouen:0}};
   for(const p of base){if(p.pd>0)cnt.st.Disponible++;if(p.st!=='Disponible')cnt.st['Tout réservé']++;if(p.pd>0&&p.pd<LOW)cnt.st.Bas++;if(p.lh>0||p.lhr>0)cnt.ent['Le Havre']++;if(p.ro>0)cnt.ent.Rouen++}
   const lab={st:[['','Tous'],['Disponible','Disponible'],['Tout réservé','Réservé'],['Bas','Stock bas']],ent:[['','Tous'],['Le Havre','Le Havre'],['Rouen','Rouen']]};
   for(const f of['st','ent'])document.querySelector(`[data-f=${f}]`).innerHTML=lab[f].map(([v,l])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${S[f]===v}">${l}<span>${fmt(cnt[f][v])}</span></button>`).join('')}
-function filt(o={}){const q=$('q').value.trim().toLowerCase(),mq=$('mq').value,ct=$('ct').value,al=$('al').value;
+function filt(o={}){const q=$('q').value.trim().toLowerCase(),mq=$('mq').value,ct=$('ct').value,al=$('al').value,pmin=parseFloat($('pmin').value),pmax=parseFloat($('pmax').value);
   return D.R.filter(p=>(!q||[p.ref,p.ean,p.eanu,p.des].some(v=>v&&String(v).toLowerCase().includes(q)))&&(!mq||p.marque===mq)&&(!ct||p.cat===ct)
-   &&(!al||(al==='bas'?p.pd>0&&p.pd<LOW:al==='res'?p.lhr>0:!(p.des&&p.ean&&p.marque)))
+   &&(!al||(al==='bas'?p.pd>0&&p.pd<LOW:p.lhr>0))&&(isNaN(pmin)||p.prix>=pmin)&&(isNaN(pmax)||p.prix<=pmax)
    &&(o.skip||((!S.st||(S.st==='Disponible'?p.pd>0:S.st==='Bas'?p.pd>0&&p.pd<LOW:p.st!=='Disponible'))&&(!S.ent||(S.ent==='Le Havre'?p.lh>0||p.lhr>0:p.ro>0)))))}
-const PH='<svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28" rx="4"/><circle cx="18" cy="21" r="4"/><path d="M8 36l11-10 8 7 6-5 9 8"/></svg>';
+const PH='<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28" rx="4"/><circle cx="18" cy="21" r="4"/><path d="M8 36l11-10 8 7 6-5 9 8"/></svg>';
 const qty=p=>S.ent==='Le Havre'?p.lh:S.ent==='Rouen'?p.ro:p.pd;
-function card(g){const p=g.v.find(x=>x.ref===pick[g.k])||g.v[0];
-  return `<article class="c"><div class="ph"><div>${PH}Photo à fournir</div>${g.v.length>1?`<span class="vb">${g.v.length} variantes</span>`:''}
-   <div class="wh"><span class="${p.lh>0?'on':''}">Le Havre <b class="num">${fmt(p.lh)}</b></span><span class="${p.ro>0?'on':''}">Rouen <b class="num">${fmt(p.ro)}</b></span></div></div>
+const eur=v=>(v?Number(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'00,00')+' €';
+function card(p){return `<article class="c" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${PH}</div>
    <div class="bd"><div class="nm">${esc(p.des||p.ref)}</div>
-   <div class="sub"><span>${esc(p.marque||'Marque à confirmer')}${p.mded?' ?':''}</span>·<span>${esc(p.ref)}</span></div>
-   ${g.v.length>1?`<div class="dots">${g.v.map(x=>`<button class="dot" data-g="${esc(g.k)}" data-r="${esc(x.ref)}" aria-pressed="${x.ref===p.ref}" title="${esc(x.ref)}${x.coul?' · '+esc(x.coul):''} · ${fmt(x.pd)} pcs">${esc(x.col)}</button>`).join('')}</div>`:''}
-   <div class="stk"><span>En stock : <b class="num">${fmt(p.pd)}</b></span>${p.pd>0&&p.pd<LOW?'<span class="lo">bas</span>':''}${p.st!=='Disponible'?'<span class="lo">tout réservé</span>':''}${p.lhr?`<span>· ${fmt(p.lhr)} réservés</span>`:''}</div>
-   <div class="pr"><div><small>TARIF COMMERCIAL</small><i>à valider</i></div><div><small>EAN</small><span class="num" style="font-weight:500;font-size:13px">${esc(p.ean||'à fournir')}</span></div></div></div></article>`}
+   <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd></dl>
+   <div class="pr num">${eur(p.prix)}</div></div></article>`}
 function run(){if(!D)return;chips();
   const rows=filt(),keep=new Set(rows.map(p=>p.ref)),so=$('so').value;
-  if(view==='grid'){let gs=G.map(g=>({...g,v:g.v.filter(p=>keep.has(p.ref))})).filter(g=>g.v.length);
-    gs.forEach(g=>{g.q=g.v.reduce((a,p)=>a+qty(p),0);g.n=(g.v[0].des||g.k)});
-    gs.sort(so==='qd'?(a,b)=>b.q-a.q:so==='qa'?(a,b)=>a.q-b.q:so==='mq'?(a,b)=>(a.v[0].marque||'~').localeCompare(b.v[0].marque||'~')||a.n.localeCompare(b.n):(a,b)=>a.n.localeCompare(b.n,'fr'));
-    $('out').innerHTML=gs.length?`<div class="grid">${gs.slice(0,lim).map(card).join('')}</div>${gs.length>lim?'<div class="empty">Faites défiler pour voir la suite…</div>':''}`:'<div class="empty">Aucun produit ne correspond à ces filtres.</div>';
-    more=gs.length>lim;
-  }else{const r=[...rows].sort(so==='qd'?(a,b)=>qty(b)-qty(a):so==='qa'?(a,b)=>qty(a)-qty(b):so==='mq'?(a,b)=>(a.marque||'~').localeCompare(b.marque||'~'):(a,b)=>(a.des||a.ref).localeCompare(b.des||b.ref,'fr'));
-    $('out').innerHTML=r.length?`<div class="list"><table><thead><tr><th>Produit</th><th>Référence</th><th>Marque</th><th>EAN</th><th>Le Havre</th><th>Rouen</th><th>Total</th><th>Tarif</th></tr></thead><tbody>${r.slice(0,lim).map(p=>`<tr><td>${esc(p.des||'–')}</td><td>${esc(p.ref)}</td><td>${esc(p.marque||'–')}</td><td class="num">${esc(p.ean||'–')}</td><td class="n num">${fmt(p.lh)}</td><td class="n num">${fmt(p.ro)}</td><td class="n num"><b>${fmt(p.pd)}</b></td><td style="color:var(--mute)">à valider</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aucun produit ne correspond à ces filtres.</div>';
+  const r=[...rows].sort(so==='qd'?(a,b)=>qty(b)-qty(a):so==='qa'?(a,b)=>qty(a)-qty(b):so==='mq'?(a,b)=>(a.marque||'~').localeCompare(b.marque||'~')||(a.des||a.ref).localeCompare(b.des||b.ref,'fr'):(a,b)=>(a.des||a.ref).localeCompare(b.des||b.ref,'fr'));
+  if(view==='grid'){
+    $('out').innerHTML=r.length?`<div class="grid">${r.slice(0,lim).map(card).join('')}</div>`:'<div class="empty">Aucun produit.</div>';
+    more=r.length>lim;
+  }else{
+    $('out').innerHTML=r.length?`<div class="list"><table><thead><tr><th>Produit</th><th>Référence</th><th>EAN</th><th>Stock</th><th>Prix</th></tr></thead><tbody>${r.slice(0,lim).map(p=>`<tr data-r="${esc(p.ref)}" tabindex="0"><td>${esc(p.des||'–')}</td><td>${esc(p.ref)}</td><td class="num">${esc(p.ean||'–')}</td><td class="n num">${fmt(qty(p))}</td><td class="n num">${eur(p.prix)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aucun produit.</div>';
     more=r.length>lim}
-  $('tot').textContent=`${fmt(rows.length)} références · ${fmt(rows.reduce((a,p)=>a+qty(p),0))} pièces`;
+  $('tot').textContent=`${fmt(rows.length)} références`;
   try{localStorage.setItem('imlf2',JSON.stringify({S,q:$('q').value,mq:$('mq').value,ct:$('ct').value,al:$('al').value,so,view}))}catch(e){}}
 let lim=60,more=false;
+function detail(ref){const p=D.R.find(x=>x.ref===ref);if(!p)return;
+  const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
+  $('dt').innerHTML=`<button class="ib x" id="dx" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+   <div class="ph big">${PH}</div>
+   <h3>${esc(p.des||p.ref)}</h3><div class="ref">${esc(p.ref)}</div>
+   <div class="pr num">${eur(p.prix)}</div>
+   <div class="stk3"><div><small>Stock total</small><b class="num">${fmt(p.pd)}</b></div><div><small>Le Havre</small><b class="num">${fmt(p.lh)}</b></div><div><small>Rouen</small><b class="num">${fmt(p.ro)}</b></div>${p.lhr?`<div><small>Réservé</small><b class="num">${fmt(p.lhr)}</b></div>`:''}</div>
+   <dl class="kv">${row('Marque',esc(p.marque||''))}${row('Catégorie',esc(p.cat||''))}${row('Tailles',esc(p.taille||''))}${row('Caractéristiques',esc(p.carac||''))}${row('EAN',p.ean?`<span class="num">${esc(p.ean)}</span> <button class="cp" data-c="${esc(p.ean)}">Copier</button>`:'')}${row('EAN unitaires',p.eanu?`<span class="num">${esc(p.eanu).split(' ').join('<br>')}</span>`:'')}</dl>`;
+  $('dw').classList.add('on');$('dx').focus()}
+const closeD=()=>$('dw').classList.remove('on');
+$('dw').addEventListener('click',e=>{if(e.target.id==='dw'||e.target.closest('#dx'))closeD();const c=e.target.closest('.cp');if(c){try{navigator.clipboard.writeText(c.dataset.c).then(()=>c.textContent='Copié').catch(()=>{})}catch(x){}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 $('scr').addEventListener('scroll',()=>{const s=$('scr');if(more&&s.scrollTop+s.clientHeight>s.scrollHeight-400){lim+=60;run()}});
 document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S[el.dataset.f]=b.dataset.v;lim=60;run()}));
-['q','mq','ct','al','so'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>{lim=60;$('scr').scrollTop=0;run()}));
-$('out').addEventListener('click',e=>{const b=e.target.closest('.dot');if(!b)return;pick[b.dataset.g]=b.dataset.r;run()});
+['q','mq','ct','al','so','pmin','pmax'].forEach(id=>$(id).addEventListener(['q','pmin','pmax'].includes(id)?'input':'change',()=>{lim=60;$('scr').scrollTop=0;run()}));
+const openRef=e=>{const el=e.target.closest('[data-r]');if(el)detail(el.dataset.r)};$('out').addEventListener('click',openRef);$('out').addEventListener('keydown',e=>{if(e.key==='Enter')openRef(e)});
 const setView=v=>{view=v;$('vg').setAttribute('aria-pressed',v==='grid');$('vl').setAttribute('aria-pressed',v==='list');lim=60;run()};
 $('vg').addEventListener('click',()=>setView('grid'));$('vl').addEventListener('click',()=>setView('list'));
-$('reset').addEventListener('click',()=>{S={st:'',ent:''};['q','mq','ct','al'].forEach(id=>$(id).value='');$('so').value='az';lim=60;run()});
+$('reset').addEventListener('click',()=>{S={st:'',ent:''};['q','mq','ct','al','pmin','pmax'].forEach(id=>$(id).value='');$('so').value='az';lim=60;run()});
 $('fbtn').addEventListener('click',()=>$('side').classList.toggle('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('#side,#fbtn'))$('side').classList.remove('open')});
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
