@@ -96,6 +96,9 @@ button{cursor:pointer}
 .c{cursor:pointer;transition:transform .15s}.c:hover{transform:translateY(-2px)}
 .ph{aspect-ratio:1/1;border-radius:18px;background:var(--photo);display:grid;place-items:center;color:var(--mute)}
 .ph svg{opacity:.35}
+.ph img{width:100%;height:100%;object-fit:contain;border-radius:inherit;mix-blend-mode:multiply}
+.thumbs{display:flex;gap:8px;overflow-x:auto;flex:none}.th{flex:none;width:64px;height:64px;border-radius:12px;border:1px solid var(--line);background:var(--photo);padding:0;overflow:hidden}.th img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.th[aria-pressed=true]{border-color:var(--acc);border-width:2px}
+.ph{overflow:hidden}
 .bd{padding:12px 8px 6px;display:flex;flex-direction:column;gap:8px;flex:1}
 .nm{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
@@ -184,7 +187,8 @@ function filt(o={}){const q=$('q').value.trim().toLowerCase(),mq=$('mq').value,c
 const PH='<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28" rx="4"/><circle cx="18" cy="21" r="4"/><path d="M8 36l11-10 8 7 6-5 9 8"/></svg>';
 const qty=p=>S.ent==='Le Havre'?p.lh:S.ent==='Rouen'?p.ro:p.pd;
 const eur=v=>(v?Number(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'00,00')+' €';
-function card(p){return `<article class="c" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${PH}</div>
+const img=(p,n,cls)=>p.ph>=n?`<img src="photos/${encodeURIComponent(p.ref)}/${n}.jpg" alt="" loading="lazy"${cls?` class="${cls}"`:''}>`:PH;
+function card(p){return `<article class="c" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${img(p,1)}</div>
    <div class="bd"><div class="nm">${esc(p.des||p.ref)}</div>
    <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd></dl>
    <div class="pr num">${eur(p.prix)}</div></div></article>`}
@@ -203,14 +207,15 @@ let lim=60,more=false;
 function detail(ref){const p=D.R.find(x=>x.ref===ref);if(!p)return;
   const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
   $('dt').innerHTML=`<button class="ib x" id="dx" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-   <div class="ph big">${PH}</div>
+   <div class="ph big" id="dimg">${img(p,1)}</div>${p.ph>1?`<div class="thumbs">${Array.from({length:p.ph},(_,i)=>`<button class="th" data-n="${i+1}" aria-pressed="${i===0}">${img(p,i+1)}</button>`).join('')}</div>`:''}
    <h3>${esc(p.des||p.ref)}</h3><div class="ref">${esc(p.ref)}</div>
    <div class="pr num">${eur(p.prix)}</div>
    <div class="stk3"><div><small>Stock total</small><b class="num">${fmt(p.pd)}</b></div><div><small>Le Havre</small><b class="num">${fmt(p.lh)}</b></div><div><small>Rouen</small><b class="num">${fmt(p.ro)}</b></div>${p.lhr?`<div><small>Réservé</small><b class="num">${fmt(p.lhr)}</b></div>`:''}</div>
    <dl class="kv">${row('Marque',esc(p.marque||''))}${row('Catégorie',esc(p.cat||''))}${row('Tailles',esc(p.taille||''))}${row('Caractéristiques',esc(p.carac||''))}${row('EAN',p.ean?`<span class="num">${esc(p.ean)}</span> <button class="cp" data-c="${esc(p.ean)}">Copier</button>`:'')}${row('EAN unitaires',p.eanu?`<span class="num">${esc(p.eanu).split(' ').join('<br>')}</span>`:'')}</dl>`;
-  $('dw').classList.add('on');$('dx').focus()}
+  $('dw').classList.add('on');$('dx').focus();cur=p}
+let cur=null;
 const closeD=()=>$('dw').classList.remove('on');
-$('dw').addEventListener('click',e=>{if(e.target.id==='dw'||e.target.closest('#dx'))closeD();const c=e.target.closest('.cp');if(c){try{navigator.clipboard.writeText(c.dataset.c).then(()=>c.textContent='Copié').catch(()=>{})}catch(x){}}});
+$('dw').addEventListener('click',e=>{if(e.target.id==='dw'||e.target.closest('#dx'))closeD();const t=e.target.closest('.th');if(t&&cur){$('dimg').innerHTML=img(cur,+t.dataset.n);document.querySelectorAll('.th').forEach(x=>x.setAttribute('aria-pressed',x===t))}const c=e.target.closest('.cp');if(c){try{navigator.clipboard.writeText(c.dataset.c).then(()=>c.textContent='Copié').catch(()=>{})}catch(x){}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 $('scr').addEventListener('scroll',()=>{const s=$('scr');if(more&&s.scrollTop+s.clientHeight>s.scrollHeight-400){lim+=60;run()}});
 document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S[el.dataset.f]=b.dataset.v;lim=60;run()}));
