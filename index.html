@@ -188,9 +188,10 @@ const PH='<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="cu
 const qty=p=>S.ent==='Le Havre'?p.lh:S.ent==='Rouen'?p.ro:p.pd;
 const eur=v=>(v?Number(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'00,00')+' €';
 const img=(p,n,cls)=>p.ph>=n?`<img src="photos/${encodeURIComponent(p.ref)}/${n}.jpg" alt="" loading="lazy"${cls?` class="${cls}"`:''}>`:PH;
+const whs=p=>[p.lh>0||p.lhr>0?'Le Havre':'',p.ro>0?'Rouen':''].filter(Boolean).join(' · ')||'–';
 function card(p){return `<article class="c" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${img(p,1)}</div>
    <div class="bd"><div class="nm">${esc(p.des||p.ref)}</div>
-   <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd></dl>
+   <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd><dt>Entrepôt</dt><dd>${whs(p)}</dd></dl>
    <div class="pr num">${eur(p.prix)}</div></div></article>`}
 function run(){if(!D)return;chips();
   const rows=filt(),keep=new Set(rows.map(p=>p.ref)),so=$('so').value;
