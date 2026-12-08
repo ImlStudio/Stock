@@ -96,6 +96,7 @@ button{cursor:pointer}
 .c{cursor:pointer;transition:transform .15s}.c:hover{transform:translateY(-2px)}
 .ph{aspect-ratio:1/1;border-radius:18px;background:var(--photo);display:grid;place-items:center;color:var(--mute)}
 .ph svg{opacity:.35}
+.c.vide{opacity:.5}.c.vide .ph img{filter:grayscale(1)}
 .ph img{width:100%;height:100%;object-fit:contain;border-radius:inherit;mix-blend-mode:multiply}
 .thumbs{display:flex;gap:8px;overflow-x:auto;flex:none}.th{flex:none;width:64px;height:64px;border-radius:12px;border:1px solid var(--line);background:var(--photo);padding:0;overflow:hidden}.th img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.th[aria-pressed=true]{border-color:var(--acc);border-width:2px}
 .ph{overflow:hidden}
@@ -189,7 +190,7 @@ const qty=p=>S.ent==='Le Havre'?p.lh:S.ent==='Rouen'?p.ro:p.pd;
 const eur=v=>(v?Number(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'00,00')+' €';
 const img=(p,n,cls)=>p.ph>=n?`<img src="photos/${encodeURIComponent(p.ref)}/${n}.jpg" alt="" loading="lazy"${cls?` class="${cls}"`:''}>`:PH;
 const whs=p=>[p.lh>0||p.lhr>0?'Le Havre':'',p.ro>0?'Rouen':''].filter(Boolean).join(' · ')||'–';
-function card(p){return `<article class="c" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${img(p,1)}</div>
+function card(p){return `<article class="c${p.pd>0?'':' vide'}" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${img(p,1)}</div>
    <div class="bd"><div class="nm">${esc(p.des||p.ref)}</div>
    <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd><dt>Entrepôt</dt><dd>${whs(p)}</dd></dl>
    <div class="pr num">${eur(p.prix)}</div></div></article>`}
