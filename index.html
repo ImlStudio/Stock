@@ -196,7 +196,8 @@ function card(p){return `<article class="c${p.pd>0?'':' vide'}" tabindex="0" dat
    <div class="pr num">${eur(p.prix)}</div></div></article>`}
 function run(){if(!D)return;chips();
   const rows=filt(),keep=new Set(rows.map(p=>p.ref)),so=$('so').value;
-  const r=[...rows].sort(so==='qd'?(a,b)=>qty(b)-qty(a):so==='qa'?(a,b)=>qty(a)-qty(b):so==='mq'?(a,b)=>(a.marque||'~').localeCompare(b.marque||'~')||(a.des||a.ref).localeCompare(b.des||b.ref,'fr'):(a,b)=>(a.des||a.ref).localeCompare(b.des||b.ref,'fr'));
+  const cmp=so==='qd'?(a,b)=>qty(b)-qty(a):so==='qa'?(a,b)=>qty(a)-qty(b):so==='mq'?(a,b)=>(a.marque||'~').localeCompare(b.marque||'~')||(a.des||a.ref).localeCompare(b.des||b.ref,'fr'):(a,b)=>(a.des||a.ref).localeCompare(b.des||b.ref,'fr');
+  const r=[...rows].sort((a,b)=>(b.pd>0)-(a.pd>0)||cmp(a,b)); // sans stock (grisés) en fin de liste
   if(view==='grid'){
     $('out').innerHTML=r.length?`<div class="grid">${r.slice(0,lim).map(card).join('')}</div>`:'<div class="empty">Aucun produit.</div>';
     more=r.length>lim;
