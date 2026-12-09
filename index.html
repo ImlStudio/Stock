@@ -46,10 +46,10 @@ button{cursor:pointer}
 .main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;min-height:0}
 .side{background:var(--panel);backdrop-filter:blur(18px);border-radius:28px;padding:14px 14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .side h4 b{font-weight:600;color:var(--txt,inherit);letter-spacing:0;margin-left:4px}
-.sw{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
-.sw button{aspect-ratio:1;border-radius:50%;border:1px solid rgba(0,0,0,.15);padding:0;cursor:pointer;min-width:0}
-.sw button[aria-pressed=true]{outline:2px solid var(--iml);outline-offset:2px}
-.sw button.all{background:var(--solid);font-size:10px;color:var(--mute)}
+.sw{display:flex;flex-wrap:wrap;gap:4px}
+.sw .chip{min-height:27px;padding:2px 8px 2px 4px;gap:5px;font-size:12px}
+.sw i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
+.sw .chip[aria-pressed=true] i{outline:2px solid var(--acc);outline-offset:1px}
 .side h4{margin:0 0 6px;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:.04em}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{white-space:nowrap;font-size:12.5px;border:1px solid var(--line);background:var(--solid);border-radius:11px;padding:4px 7px;display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:500;min-height:32px;text-align:left}
@@ -70,7 +70,7 @@ button{cursor:pointer}
   <div><h4>DISPONIBILITÉ</h4><div class="chips" data-f="st"></div></div>
   <div><h4>ENTREPÔT</h4><div class="chips" data-f="ent"></div></div>
   <div><h4>MARQUE</h4><select class="sel" id="mq"><option value="">Toutes les marques</option></select></div>
-  <div><h4>COULEUR <b id="cfn"></b></h4><div class="sw" data-f="cf"></div></div>
+  <div><h4>COULEUR <b id="cfn"></b></h4><div class="sw" data-cf></div></div>
   <div><h4>TARIF</h4><div class="price"><input id="pmin" type="number" min="0" inputmode="decimal" placeholder="Min €" aria-label="Prix minimum"><input id="pmax" type="number" min="0" inputmode="decimal" placeholder="Max €" aria-label="Prix maximum"></div></div>
   <button class="reset" id="reset">Réinitialiser les filtres</button>
 </aside>
@@ -172,7 +172,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null?'–':Number(n).toLocaleString('fr-FR');
 const LOW=20;
-let D,S={st:'',ent:'',fam:'',cf:''};
+let D,S={st:'',ent:'',fam:'',cf:[]};
 function load(){fetch('data/stock.json',{cache:'no-store'}).then(r=>r.json()).then(init).catch(()=>{$('out').innerHTML='<div class="empty">Impossible de charger les données.</div>'})}
 function init(d){D=d;
   for(const p of d.R)p.prix=p.prix??0;
@@ -188,11 +188,10 @@ function chips(){const base=filt({skip:true});
   const fams=['Bagagerie','Maroquinerie','EPCS','Autres'],cf={};for(const p of D.R)if(p.fam)cf[p.fam]=(cf[p.fam]||0)+1;
   document.querySelector('[data-f=fam]').innerHTML=[['','Tout',D.R.length],...fams.filter(f=>cf[f]).map(f=>[f,f,cf[f]])].map(([v,l,n])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${S.fam===v}">${l}<span>${fmt(n)}</span></button>`).join('');
   const cols={};for(const p of D.R)if(p.cf&&(!S.fam||p.fam===S.fam))cols[p.cf]=(cols[p.cf]||0)+1;
-  const order=Object.keys(D.CF||{}).filter(c=>cols[c]);
-  document.querySelector('[data-f=cf]').innerHTML=`<button class="all" data-v="" aria-pressed="${!S.cf}" title="Toutes les couleurs">Tout</button>`+order.map(c=>`<button data-v="${esc(c)}" aria-pressed="${S.cf===c}" title="${esc(c)} (${cols[c]})" aria-label="${esc(c)}" style="background:${D.CF[c]}"></button>`).join('');
-  $('cfn').textContent=S.cf?'· '+S.cf:''}
+  document.querySelector('[data-cf]').innerHTML=Object.keys(D.CF||{}).filter(c=>cols[c]).map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${S.cf.includes(c)}"><i style="background:${D.CF[c]}"></i>${esc(c)}</button>`).join('');
+  $('cfn').textContent=S.cf.length?`· ${S.cf.length} choisie${S.cf.length>1?'s':''}`:''}
 function filt(o={}){const q=$('q').value.trim().toLowerCase(),mq=$('mq').value,pmin=parseFloat($('pmin').value),pmax=parseFloat($('pmax').value);
-  return D.R.filter(p=>(!q||[p.ref,p.ean,p.eanu,p.des].some(v=>v&&String(v).toLowerCase().includes(q)))&&(!mq||p.marque===mq)&&(!S.fam||p.fam===S.fam)&&(!S.cf||p.cf===S.cf)
+  return D.R.filter(p=>(!q||[p.ref,p.ean,p.eanu,p.des].some(v=>v&&String(v).toLowerCase().includes(q)))&&(!mq||p.marque===mq)&&(!S.fam||p.fam===S.fam)&&(!S.cf.length||S.cf.includes(p.cf))
    &&(isNaN(pmin)||p.prix>=pmin)&&(isNaN(pmax)||p.prix<=pmax)
    &&(o.skip||((!S.st||(S.st==='Disponible'?p.pd>0:S.st==='Bas'?p.pd>0&&p.pd<LOW:S.st==='Rupture'?!(p.pd>0)&&p.st!=='Tout réservé':p.st==='Tout réservé'))&&(!S.ent||(S.ent==='Le Havre'?p.lh>0||p.lhr>0:p.ro>0)))))}
 const PH='<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28" rx="4"/><circle cx="18" cy="21" r="4"/><path d="M8 36l11-10 8 7 6-5 9 8"/></svg>';
@@ -232,7 +231,7 @@ const closeD=()=>$('dw').classList.remove('on');
 $('dw').addEventListener('click',e=>{if(e.target.id==='dw'||e.target.closest('#dx'))closeD();const t=e.target.closest('.th');if(t&&cur){$('dimg').innerHTML=img(cur,+t.dataset.n);document.querySelectorAll('.th').forEach(x=>x.setAttribute('aria-pressed',x===t))}const c=e.target.closest('.cp');if(c){try{navigator.clipboard.writeText(c.dataset.c).then(()=>c.textContent='Copié').catch(()=>{})}catch(x){}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 $('scr').addEventListener('scroll',()=>{const s=$('scr');if(more&&s.scrollTop+s.clientHeight>s.scrollHeight-400){lim+=60;run()}});
-document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[el.dataset.f]=b.dataset.v;if(el.dataset.f==='fam')S.cf='';lim=60;$('scr').scrollTop=0;run()}));
+document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[el.dataset.f]=b.dataset.v;if(el.dataset.f==='fam')S.cf=[];lim=60;$('scr').scrollTop=0;run()}));
 ['q','mq','so','pmin','pmax'].forEach(id=>$(id).addEventListener(['q','pmin','pmax'].includes(id)?'input':'change',()=>{lim=60;$('scr').scrollTop=0;run()}));
 $('out').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;e.stopPropagation();const r=b.dataset.ck;SEL.has(r)?SEL.delete(r):SEL.add(r);updSel()},true);
 $('selall').addEventListener('click',()=>{LAST.forEach(p=>SEL.add(p.ref));updSel()});
@@ -269,11 +268,12 @@ async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
     if(sans>0)alert(`${sans} produit(s) sans photo non exporté(s).`)}
   catch(err){alert("L'export n'a pas pu se faire : "+err.message)}
   finally{bt.disabled=false;bt.textContent=t0}}
+document.querySelector('[data-cf]').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;S.cf=S.cf.includes(c)?S.cf.filter(x=>x!==c):[...S.cf,c];lim=60;$('scr').scrollTop=0;run()});
 const openRef=e=>{const el=e.target.closest('[data-r]');if(el)detail(el.dataset.r)};$('out').addEventListener('click',openRef);$('out').addEventListener('keydown',e=>{if(e.key==='Enter')openRef(e)});
-$('reset').addEventListener('click',()=>{S={st:'',ent:'',fam:'',cf:''};['q','mq','pmin','pmax'].forEach(id=>$(id).value='');$('so').value='az';lim=60;run()});
+$('reset').addEventListener('click',()=>{S={st:'',ent:'',fam:'',cf:[]};['q','mq','pmin','pmax'].forEach(id=>$(id).value='');$('so').value='az';lim=60;run()});
 $('fbtn').addEventListener('click',()=>$('side').classList.toggle('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('#side,#fbtn'))$('side').classList.remove('open')});
-try{const s=JSON.parse(localStorage.getItem('imlf3')||'null');if(s){S=Object.assign(S,s.S||{});$('q').value=s.q||'';$('so').value=s.so||'az';setTimeout(()=>{$('mq').value=s.mq||'';run()},0)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('imlf3')||'null');if(s){S=Object.assign(S,s.S||{});if(!Array.isArray(S.cf))S.cf=[];$('q').value=s.q||'';$('so').value=s.so||'az';setTimeout(()=>{$('mq').value=s.mq||'';run()},0)}}catch(e){}
 load();
 }</script>
 </body></html>
