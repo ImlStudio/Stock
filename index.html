@@ -99,7 +99,15 @@ button{cursor:pointer}
 .c.vide{opacity:.5}.c.vide .ph img{filter:grayscale(1)}
 .ph img{width:100%;height:100%;object-fit:contain;border-radius:inherit;mix-blend-mode:multiply}
 .thumbs{display:flex;gap:8px;overflow-x:auto;flex:none}.th{flex:none;width:64px;height:64px;border-radius:12px;border:1px solid var(--line);background:var(--photo);padding:0;overflow:hidden}.th img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.th[aria-pressed=true]{border-color:var(--acc);border-width:2px}
-.ph{overflow:hidden}
+.ph{overflow:hidden;position:relative}
+.ck{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:rgba(20,24,40,.28);display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
+.ck svg{opacity:0}.ck[aria-pressed=true]{background:var(--iml);border-color:var(--iml)}.ck[aria-pressed=true] svg{opacity:1}
+.list .ck{position:static;width:24px;height:24px;border-color:var(--line);background:transparent}.list .ck[aria-pressed=true]{background:var(--iml);border-color:var(--iml)}
+.c.pick{box-shadow:0 0 0 2px var(--acc)}
+.selbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:4px;align-items:center;background:var(--solid);border-radius:999px;padding:6px 6px 6px 20px;box-shadow:0 6px 24px rgba(20,24,40,.18);z-index:40;max-width:calc(100vw - 24px);flex-wrap:wrap}
+.selbar.on{display:flex}.selbar b{margin-right:6px}
+.selbar .lk{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;cursor:pointer;padding:0 10px;height:40px}
+.selbar .btn{height:40px;border:0;cursor:pointer;font:inherit;font-weight:600}.selbar .btn[disabled]{opacity:.6;cursor:wait}
 .bd{padding:12px 8px 6px;display:flex;flex-direction:column;gap:8px;flex:1}
 .nm{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
@@ -154,6 +162,7 @@ button{cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:46px;border-radius:999px;background:var(--iml);color:#fff;text-decoration:none;font-weight:600;padding:0 22px;align-self:flex-start}
 @media(max-width:600px){.page{padding:18px}.page thead{display:none}.page tr{display:grid;padding:8px 0}.page td{border:0;padding:2px 14px}}
 </style>
+<div class="selbar" id="selbar" role="region" aria-label="Sélection"><b id="seln"></b><button class="lk" id="selall">Tout sélectionner</button><button class="lk" id="selclr">Vider</button><button class="btn" id="selx">Exporter les photos (Excel)</button></div>
 <div class="dw" id="dw"><div class="dtl" id="dt" role="dialog" aria-label="Fiche produit"></div></div>
 <section class="page" id="valertes"><h2>Alertes</h2><table id="tal"></table></section>
 <section class="page" id="vexports"><h2>Exports</h2>
@@ -177,20 +186,24 @@ function init(d){D=d;
   $('exd').textContent=`Stock au ${d.LH||'07/12/2026'}`;
   run()}
 function chips(){const base=filt({skip:true});
-  const cnt={st:{'':base.length,Disponible:0,'Tout réservé':0,Bas:0},ent:{'':base.length,'Le Havre':0,Rouen:0}};
-  for(const p of base){if(p.pd>0)cnt.st.Disponible++;if(p.st!=='Disponible')cnt.st['Tout réservé']++;if(p.pd>0&&p.pd<LOW)cnt.st.Bas++;if(p.lh>0||p.lhr>0)cnt.ent['Le Havre']++;if(p.ro>0)cnt.ent.Rouen++}
-  const lab={st:[['','Tous'],['Disponible','Disponible'],['Tout réservé','Réservé'],['Bas','Stock bas']],ent:[['','Tous'],['Le Havre','Le Havre'],['Rouen','Rouen']]};
+  const cnt={st:{'':base.length,Disponible:0,'Tout réservé':0,Rupture:0,Bas:0},ent:{'':base.length,'Le Havre':0,Rouen:0}};
+  for(const p of base){if(p.pd>0)cnt.st.Disponible++;if(p.st==='Tout réservé')cnt.st['Tout réservé']++;if(!(p.pd>0)&&p.st!=='Tout réservé')cnt.st.Rupture++;if(p.pd>0&&p.pd<LOW)cnt.st.Bas++;if(p.lh>0||p.lhr>0)cnt.ent['Le Havre']++;if(p.ro>0)cnt.ent.Rouen++}
+  const lab={st:[['','Tous'],['Disponible','Disponible'],['Tout réservé','Réservé'],['Rupture','Sans stock'],['Bas','Stock bas']],ent:[['','Tous'],['Le Havre','Le Havre'],['Rouen','Rouen']]};
   for(const f of['st','ent'])document.querySelector(`[data-f=${f}]`).innerHTML=lab[f].map(([v,l])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${S[f]===v}">${l}<span>${fmt(cnt[f][v])}</span></button>`).join('')}
 function filt(o={}){const q=$('q').value.trim().toLowerCase(),mq=$('mq').value,ct=$('ct').value,al=$('al').value,pmin=parseFloat($('pmin').value),pmax=parseFloat($('pmax').value);
   return D.R.filter(p=>(!q||[p.ref,p.ean,p.eanu,p.des].some(v=>v&&String(v).toLowerCase().includes(q)))&&(!mq||p.marque===mq)&&(!ct||p.cat===ct)
    &&(!al||(al==='bas'?p.pd>0&&p.pd<LOW:p.lhr>0))&&(isNaN(pmin)||p.prix>=pmin)&&(isNaN(pmax)||p.prix<=pmax)
-   &&(o.skip||((!S.st||(S.st==='Disponible'?p.pd>0:S.st==='Bas'?p.pd>0&&p.pd<LOW:p.st!=='Disponible'))&&(!S.ent||(S.ent==='Le Havre'?p.lh>0||p.lhr>0:p.ro>0)))))}
+   &&(o.skip||((!S.st||(S.st==='Disponible'?p.pd>0:S.st==='Bas'?p.pd>0&&p.pd<LOW:S.st==='Rupture'?!(p.pd>0)&&p.st!=='Tout réservé':p.st==='Tout réservé'))&&(!S.ent||(S.ent==='Le Havre'?p.lh>0||p.lhr>0:p.ro>0)))))}
 const PH='<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28" rx="4"/><circle cx="18" cy="21" r="4"/><path d="M8 36l11-10 8 7 6-5 9 8"/></svg>';
 const qty=p=>S.ent==='Le Havre'?p.lh:S.ent==='Rouen'?p.ro:p.pd;
 const eur=v=>(v?Number(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'00,00')+' €';
-const img=(p,n,cls)=>p.ph>=n?`<img src="photos/${encodeURIComponent(p.ref)}/${n}.jpg" alt="" loading="lazy"${cls?` class="${cls}"`:''}>`:PH;
+const img=(p,n,cls)=>p.ph>=n?`<img src="photos/${encodeURIComponent(p.ref)}/${n}.jpg?v=${D.V||''}" alt="" loading="lazy"${cls?` class="${cls}"`:''}>`:PH;
 const whs=p=>[p.lh>0||p.lhr>0?'Le Havre':'',p.ro>0?'Rouen':''].filter(Boolean).join(' · ')||'–';
-function card(p){return `<article class="c${p.pd>0?'':' vide'}" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${img(p,1)}</div>
+const SEL=new Set();let LAST=[];
+const ck=p=>`<button class="ck" data-ck="${esc(p.ref)}" aria-pressed="${SEL.has(p.ref)}" aria-label="Sélectionner ${esc(p.ref)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></button>`;
+function updSel(){const n=SEL.size;$('selbar').classList.toggle('on',n>0);$('seln').textContent=`${fmt(n)} sélectionné${n>1?'s':''}`;
+  document.querySelectorAll('[data-ck]').forEach(b=>{const on=SEL.has(b.dataset.ck);b.setAttribute('aria-pressed',on);const c=b.closest('.c');if(c)c.classList.toggle('pick',on)})}
+function card(p){return `<article class="c${p.pd>0?'':' vide'}${SEL.has(p.ref)?' pick':''}" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${ck(p)}${img(p,1)}</div>
    <div class="bd"><div class="nm">${esc(p.des||p.ref)}</div>
    <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd><dt>Entrepôt</dt><dd>${whs(p)}</dd></dl>
    <div class="pr num">${eur(p.prix)}</div></div></article>`}
@@ -198,11 +211,12 @@ function run(){if(!D)return;chips();
   const rows=filt(),keep=new Set(rows.map(p=>p.ref)),so=$('so').value;
   const cmp=so==='qd'?(a,b)=>qty(b)-qty(a):so==='qa'?(a,b)=>qty(a)-qty(b):so==='mq'?(a,b)=>(a.marque||'~').localeCompare(b.marque||'~')||(a.des||a.ref).localeCompare(b.des||b.ref,'fr'):(a,b)=>(a.des||a.ref).localeCompare(b.des||b.ref,'fr');
   const r=[...rows].sort((a,b)=>(b.pd>0)-(a.pd>0)||cmp(a,b)); // sans stock (grisés) en fin de liste
+  LAST=r;
   if(view==='grid'){
     $('out').innerHTML=r.length?`<div class="grid">${r.slice(0,lim).map(card).join('')}</div>`:'<div class="empty">Aucun produit.</div>';
     more=r.length>lim;
   }else{
-    $('out').innerHTML=r.length?`<div class="list"><table><thead><tr><th>Produit</th><th>Référence</th><th>EAN</th><th>Stock</th><th>Prix</th></tr></thead><tbody>${r.slice(0,lim).map(p=>`<tr data-r="${esc(p.ref)}" tabindex="0"><td>${esc(p.des||'–')}</td><td>${esc(p.ref)}</td><td class="num">${esc(p.ean||'–')}</td><td class="n num">${fmt(qty(p))}</td><td class="n num">${eur(p.prix)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aucun produit.</div>';
+    $('out').innerHTML=r.length?`<div class="list"><table><thead><tr><th></th><th>Produit</th><th>Référence</th><th>EAN</th><th>Stock</th><th>Prix</th></tr></thead><tbody>${r.slice(0,lim).map(p=>`<tr data-r="${esc(p.ref)}" tabindex="0"><td>${ck(p)}</td><td>${esc(p.des||'–')}</td><td>${esc(p.ref)}</td><td class="num">${esc(p.ean||'–')}</td><td class="n num">${fmt(qty(p))}</td><td class="n num">${eur(p.prix)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aucun produit.</div>';
     more=r.length>lim}
   $('tot').textContent=`${fmt(rows.length)} références`;
   try{localStorage.setItem('imlf2',JSON.stringify({S,q:$('q').value,mq:$('mq').value,ct:$('ct').value,al:$('al').value,so,view}))}catch(e){}}
@@ -223,6 +237,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 $('scr').addEventListener('scroll',()=>{const s=$('scr');if(more&&s.scrollTop+s.clientHeight>s.scrollHeight-400){lim+=60;run()}});
 document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S[el.dataset.f]=b.dataset.v;lim=60;run()}));
 ['q','mq','ct','al','so','pmin','pmax'].forEach(id=>$(id).addEventListener(['q','pmin','pmax'].includes(id)?'input':'change',()=>{lim=60;$('scr').scrollTop=0;run()}));
+$('out').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;e.stopPropagation();const r=b.dataset.ck;SEL.has(r)?SEL.delete(r):SEL.add(r);updSel()},true);
+$('selall').addEventListener('click',()=>{LAST.forEach(p=>SEL.add(p.ref));updSel()});
+$('selclr').addEventListener('click',()=>{SEL.clear();updSel()});
+$('selx').addEventListener('click',exporter);
+const charger=src=>new Promise((ok,ko)=>{if(window.ExcelJS)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
+  try{bt.textContent='Préparation…';await charger('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
+    const by=new Map(D.R.map(p=>[p.ref,p])),ordre=[...LAST.map(p=>p.ref).filter(r=>SEL.has(r)),...[...SEL].filter(r=>!LAST.some(p=>p.ref===r))];
+    const ps=ordre.map(r=>by.get(r)).filter(p=>p&&p.ph>0),sans=SEL.size-ps.length;
+    const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Photos');ws.getColumn(1).width=21;
+    const cv=document.createElement('canvas');cv.width=cv.height=300;const cx=cv.getContext('2d');
+    for(let i=0;i<ps.length;i++){bt.textContent=`Photos ${i+1}/${ps.length}…`;
+      const bl=await (await fetch(`photos/${encodeURIComponent(ps[i].ref)}/1.jpg?v=${D.V||''}`)).blob(),bm=await createImageBitmap(bl);
+      cx.fillStyle='#fff';cx.fillRect(0,0,300,300);const k=Math.min(300/bm.width,300/bm.height);cx.drawImage(bm,(300-bm.width*k)/2,(300-bm.height*k)/2,bm.width*k,bm.height*k);
+      const id=wb.addImage({base64:cv.toDataURL('image/jpeg',.85),extension:'jpeg'});
+      ws.getRow(i+1).height=113;ws.getCell(i+1,1).alignment={vertical:'middle',horizontal:'center'};ws.addImage(id,{tl:{col:0.04,row:i+0.03},ext:{width:142,height:142},editAs:'oneCell'})}
+    const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download=`photos-selection-${new Date().toISOString().slice(0,10)}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    if(sans>0)alert(`${sans} produit(s) sans photo non exporté(s).`)}
+  catch(err){alert("L'export n'a pas pu se faire : "+err.message)}
+  finally{bt.disabled=false;bt.textContent=t0}}
 const openRef=e=>{const el=e.target.closest('[data-r]');if(el)detail(el.dataset.r)};$('out').addEventListener('click',openRef);$('out').addEventListener('keydown',e=>{if(e.key==='Enter')openRef(e)});
 const setView=v=>{view=v;$('vg').setAttribute('aria-pressed',v==='grid');$('vl').setAttribute('aria-pressed',v==='list');lim=60;run()};
 $('vg').addEventListener('click',()=>setView('grid'));$('vl').addEventListener('click',()=>setView('list'));
