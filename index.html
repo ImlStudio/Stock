@@ -247,7 +247,7 @@ async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
     const by=new Map(D.R.map(p=>[p.ref,p])),ordre=[...LAST.map(p=>p.ref).filter(r=>SEL.has(r)),...[...SEL].filter(r=>!LAST.some(p=>p.ref===r))];
     const ps=ordre.map(r=>by.get(r)).filter(Boolean),sans=0;
     // ORDRE DES COLONNES COMMUN À TOUS LES EXCEL (identique au fichier du jour stock-iml.xlsx)
-    const COLS=[['Photo',21,p=>null],['Référence',20,p=>p.ref],['Désignation',44,p=>p.des],['Marque',16,p=>p.marque],['Couleur',14,p=>p.coul],
+    const COLS=[['Photo',21,p=>null],['Référence',20,p=>p.ref],['Désignation',44,p=>p.des],['Marque',16,p=>p.marque],
       ['Caractéristiques',36,p=>p.carac],['EAN',16,p=>p.ean],['Prix (€)',11,p=>p.prix||null],
       ['Rouen',11,p=>p.ro||0],['Le Havre',11,p=>p.lh||0],['Total',11,p=>(p.lh||0)+(p.ro||0)],['Statut',14,p=>p.st]];
     const STK=['Rouen','Le Havre','Total'],H0=2; // en-têtes sur 2 lignes : « Stock » regroupe Rouen / Le Havre / Total
