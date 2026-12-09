@@ -247,23 +247,26 @@ async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
     const by=new Map(D.R.map(p=>[p.ref,p])),ordre=[...LAST.map(p=>p.ref).filter(r=>SEL.has(r)),...[...SEL].filter(r=>!LAST.some(p=>p.ref===r))];
     const ps=ordre.map(r=>by.get(r)).filter(Boolean),sans=0;
     // ORDRE DES COLONNES COMMUN À TOUS LES EXCEL (identique au fichier du jour stock-iml.xlsx)
-    const COLS=[['Photo',21,p=>null],['Référence',20,p=>p.ref],['Désignation',44,p=>p.des],['Marque',16,p=>p.marque],['Collection',16,p=>p.coll],
-      ['Catégorie',24,p=>p.cat],['Couleur',14,p=>p.coul],['Tailles',24,p=>p.taille],['Matière',14,p=>p.mat],['Caractéristiques',36,p=>p.carac],
-      ['EAN',16,p=>p.ean],['EAN unitaires',18,p=>Array.isArray(p.eanu)?p.eanu.join(', '):p.eanu],['Prix (€)',11,p=>p.prix||null],
-      ['Stock Le Havre',12,p=>p.lh||0],['Stock Rouen',12,p=>p.ro||0],['Stock total',12,p=>(p.lh||0)+(p.ro||0)],['Statut',14,p=>p.st]];
+    const COLS=[['Photo',21,p=>null],['Référence',20,p=>p.ref],['Désignation',44,p=>p.des],['Marque',16,p=>p.marque],['Couleur',14,p=>p.coul],
+      ['Caractéristiques',36,p=>p.carac],['EAN',16,p=>p.ean],['Prix (€)',11,p=>p.prix||null],
+      ['Rouen',11,p=>p.ro||0],['Le Havre',11,p=>p.lh||0],['Total',11,p=>(p.lh||0)+(p.ro||0)],['Statut',14,p=>p.st]];
+    const STK=['Rouen','Le Havre','Total'],H0=2; // en-têtes sur 2 lignes : « Stock » regroupe Rouen / Le Havre / Total
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Sélection');
-    ws.columns=COLS.map(([h,w])=>({header:h,width:w}));
-    const hd=ws.getRow(1);hd.height=30;hd.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'},name:'Arial',size:10};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F3A5F'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true}});
-    ws.views=[{state:'frozen',xSplit:3,ySplit:1}];
+    COLS.forEach(([h,w],j)=>{ws.getColumn(j+1).width=w;
+      if(STK.includes(h))ws.getCell(2,j+1).value=h;else{ws.getCell(1,j+1).value=h;ws.mergeCells(1,j+1,2,j+1)}});
+    const s0=COLS.findIndex(c=>c[0]==='Rouen')+1;ws.getCell(1,s0).value='Stock';ws.mergeCells(1,s0,1,s0+2);
+    [1,2].forEach(r=>{const row=ws.getRow(r);row.height=20;for(let j=1;j<=COLS.length;j++){const c=row.getCell(j);
+      c.font={bold:true,color:{argb:'FFFFFFFF'},name:'Arial',size:10};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F3A5F'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true}}});
+    ws.views=[{state:'frozen',xSplit:3,ySplit:H0}];
     const cv=document.createElement('canvas');cv.width=cv.height=300;const cx=cv.getContext('2d');
-    for(let i=0;i<ps.length;i++){bt.textContent=`Produits ${i+1}/${ps.length}…`;const p=ps[i],row=ws.getRow(i+2);row.height=113;
+    for(let i=0;i<ps.length;i++){bt.textContent=`Produits ${i+1}/${ps.length}…`;const p=ps[i],row=ws.getRow(i+H0+1);row.height=113;
       COLS.forEach(([h,,f],j)=>{const c=row.getCell(j+1),v=f(p);if(v!==null&&v!==undefined&&v!=='')c.value=v;
-        c.alignment={vertical:'middle',wrapText:['Désignation','Caractéristiques','Tailles','Catégorie','EAN unitaires'].includes(h)};c.font={name:'Arial',size:10,color:{argb:p.pd>0?'FF1A1A1A':'FF9A9A9A'}};
-        if(h==='Prix (€)'&&typeof v==='number')c.numFmt='#,##0.00 "€"';if(h.startsWith('Stock'))c.numFmt='#,##0';if(h==='EAN')c.numFmt='0'});
+        c.alignment={vertical:'middle',wrapText:['Désignation','Caractéristiques'].includes(h)};c.font={name:'Arial',size:10,color:{argb:p.pd>0?'FF1A1A1A':'FF9A9A9A'}};
+        if(h==='Prix (€)'&&typeof v==='number')c.numFmt='#,##0.00 "€"';if(STK.includes(h))c.numFmt='#,##0';if(h==='EAN')c.numFmt='0'});
       if(p.ph>0){const bl=await (await fetch(`photos/${encodeURIComponent(p.ref.replace(/\//g,'_'))}/1.jpg?v=${D.V||''}`)).blob(),bm=await createImageBitmap(bl);
         cx.fillStyle='#fff';cx.fillRect(0,0,300,300);const k=Math.min(300/bm.width,300/bm.height);cx.drawImage(bm,(300-bm.width*k)/2,(300-bm.height*k)/2,bm.width*k,bm.height*k);
-        const id=wb.addImage({base64:cv.toDataURL('image/jpeg',.85),extension:'jpeg'});ws.addImage(id,{tl:{col:0.04,row:i+1.03},ext:{width:142,height:142},editAs:'oneCell'})}}
-    ws.autoFilter={from:{row:1,column:1},to:{row:1,column:COLS.length}};
+        const id=wb.addImage({base64:cv.toDataURL('image/jpeg',.85),extension:'jpeg'});ws.addImage(id,{tl:{col:0.04,row:i+H0+0.03},ext:{width:142,height:142},editAs:'oneCell'})}}
+    ws.autoFilter={from:{row:H0,column:1},to:{row:H0,column:COLS.length}};
     const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download=`selection-stock-iml-${new Date().toISOString().slice(0,10)}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     if(sans>0)alert(`${sans} produit(s) sans photo non exporté(s).`)}
