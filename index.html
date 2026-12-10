@@ -243,8 +243,8 @@ async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
     const by=new Map(D.R.map(p=>[p.ref,p])),ordre=[...LAST.map(p=>p.ref).filter(r=>SEL.has(r)),...[...SEL].filter(r=>!LAST.some(p=>p.ref===r))];
     const ps=ordre.map(r=>by.get(r)).filter(Boolean),sans=0;
     // ORDRE DES COLONNES COMMUN À TOUS LES EXCEL (identique au fichier du jour stock-iml.xlsx)
-    const COLS=[['Photo',21,p=>null],['Référence',20,p=>p.ref],['Désignation',44,p=>p.des],['Marque',16,p=>p.marque],
-      ['Caractéristiques',36,p=>p.carac],['EAN',16,p=>p.ean],['Prix (€)',11,p=>p.prix||null],
+    const COLS=[['Photo',21,p=>null],['Référence',20,p=>p.ref],['Désignation',44,p=>p.des],['Marque',16,p=>p.marque],['Gamme',20,p=>p.gam],
+      ['Caractéristiques',36,p=>p.carac],['EAN',16,p=>p.ean],['EAN unitaires',18,p=>p.eanu?String(p.eanu).trim().split(/\s+/).join(', '):null],['Prix (€)',11,p=>p.prix||null],
       ['Rouen',11,p=>p.ro||0],['Le Havre',11,p=>p.lh||0],['Total',11,p=>(p.lh||0)+(p.ro||0)],['Statut',14,p=>p.st]];
     const STK=['Rouen','Le Havre','Total'],H0=2; // en-têtes sur 2 lignes : « Stock » regroupe Rouen / Le Havre / Total
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Sélection');
@@ -257,7 +257,7 @@ async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
     const cv=document.createElement('canvas');cv.width=cv.height=300;const cx=cv.getContext('2d');
     for(let i=0;i<ps.length;i++){bt.textContent=`Produits ${i+1}/${ps.length}…`;const p=ps[i],row=ws.getRow(i+H0+1);row.height=113;
       COLS.forEach(([h,,f],j)=>{const c=row.getCell(j+1),v=f(p);if(v!==null&&v!==undefined&&v!=='')c.value=v;
-        c.alignment={vertical:'middle',wrapText:['Désignation','Caractéristiques'].includes(h)};c.font={name:'Arial',size:10,color:{argb:p.pd>0?'FF1A1A1A':'FF9A9A9A'}};
+        c.alignment={vertical:'middle',wrapText:['Désignation','Caractéristiques','EAN unitaires'].includes(h)};c.font={name:'Arial',size:10,color:{argb:p.pd>0?'FF1A1A1A':'FF9A9A9A'}};
         if(h==='Prix (€)'&&typeof v==='number')c.numFmt='#,##0.00 "€"';if(STK.includes(h))c.numFmt='#,##0';if(h==='EAN')c.numFmt='0'});
       if(p.ph>0){const bl=await (await fetch(`photos/${encodeURIComponent(p.ref.replace(/\//g,'_'))}/1.jpg?v=${D.V||''}`)).blob(),bm=await createImageBitmap(bl);
         cx.fillStyle='#fff';cx.fillRect(0,0,300,300);const k=Math.min(300/bm.width,300/bm.height);cx.drawImage(bm,(300-bm.width*k)/2,(300-bm.height*k)/2,bm.width*k,bm.height*k);
