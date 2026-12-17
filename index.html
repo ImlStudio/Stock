@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IML Stock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -8,11 +9,11 @@
    PICTURE: la grille de fiches produit, seule zone qui défile.
    COLOUR/TYPE: gris lavande, blanc, encre ; une seule couleur, le bleu IML (--iml) ; Outfit.
    LAYOUT: écran fixe = barre d'onglets en haut, filtres à gauche, contenu à droite qui défile seul. */
-:root{color-scheme:light dark;--iml:#1f2d7a;
+:root{color-scheme:only light;--iml:#1f2d7a;
 --bg:light-dark(#e9ebf2,#0e1016);--panel:light-dark(rgba(255,255,255,.72),rgba(28,31,42,.78));--solid:light-dark(#fff,#1b1e29);--card:light-dark(#fff,#191c26);
 --ink:light-dark(#15171f,#eceef5);--mute:light-dark(#6b7080,#9a9fb0);--line:light-dark(#e1e3ea,#2a2e3c);--soft:light-dark(#f2f3f7,#232736);
 --photo:light-dark(#eef0f5,#20232f);--acc:light-dark(var(--iml),#8d9bff);--accbg:light-dark(#e6e9f6,#252b52)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme]{color-scheme:only light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif;overflow:hidden}
