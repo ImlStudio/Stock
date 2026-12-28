@@ -126,6 +126,8 @@ button{cursor:pointer}
 .nm{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
 .kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right}
+.kv .ar{color:var(--iml);font-weight:700}.kv .ar small{font-weight:500;color:var(--mute);margin-left:4px}
+.stk3 .arb{background:var(--iml);color:#fff}.stk3 .arb small{color:rgba(255,255,255,.8)}
 .pr{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-weight:600;font-size:17px}
 .dw{position:fixed;inset:0;z-index:30;background:rgba(15,18,28,.25);opacity:0;pointer-events:none;transition:opacity .2s}
 .dw.on{opacity:1;pointer-events:auto}
@@ -213,11 +215,12 @@ const img=(p,n,cls)=>p.ph>=n?`<img src="photos/${encodeURIComponent(p.ref.replac
 const whs=p=>[p.lh>0||p.lhr>0?'Le Havre':'',p.ro>0?'Rouen':''].filter(Boolean).join(' · ')||'–';
 const dfr=d=>d?d.split('-').reverse().join('/'):'';
 const arq=(p,L)=>(L||p.arr||[]).reduce((s,a)=>s+a.q,0);
+const arw=(p,L)=>{const m={};for(const a of (L||p.arr||[]))m[a.w||'?']=(m[a.w||'?']||0)+a.q;const e=Object.entries(m).filter(([w])=>w!=='?');return e.length===1?`→ ${e[0][0]}`:e.map(([w,q])=>`${fmt(q)} → ${w}`).join(' · ')};
 const abn=p=>p.arr&&p.arr.length?`<div class="ab">Arrivage</div>`:'';
 const FIA={'haute':['h','Fiabilité haute'],'à qualifier':['a','À qualifier'],'ultra basse':['u','Fiabilité ultra basse']};
 const lv=a=>a.l1?`${dfr(a.l1).slice(0,5)}–${dfr(a.l2)}`:'date à confirmer';
 const shp=(a,full)=>{const f=FIA[a.f]||FIA['à qualifier'];return `<div class="sh"><div class="t"><b class="fd ${f[0]}" title="${f[1]}"></b>${a.s==='PRF'?'Expédié (PRF)':'Commande fournisseur'}<span class="q num">${fmt(a.q)} pcs</span></div>
-  <div class="l">Livraison entrepôt : ${lv(a)}</div>
+  <div class="l">Livraison ${a.w?esc(a.w):'entrepôt'} : ${lv(a)}</div>
   <div class="m">ETD ${a.etd?dfr(a.etd):'–'} · ETA ${a.eta?dfr(a.eta):'–'}</div>
   ${a.c?`<div class="m">Conteneur ${esc(a.c.join(', '))}</div>`:''}${a.b?`<div class="m">Booking ${esc(a.b)}</div>`:''}
   ${full?`<div class="m"><span class="fb ${f[0]}">${f[1]}</span>${a.m||a.g?` · ${esc([a.m,a.g].filter(Boolean).join(' · '))}`:''}</div>`:''}</div>`};
@@ -228,7 +231,7 @@ function updSel(){const n=SEL.size;$('selbar').classList.toggle('on',n>0);$('sel
   document.querySelectorAll('[data-ck]').forEach(b=>{const on=SEL.has(b.dataset.ck);b.setAttribute('aria-pressed',on);const c=b.closest('.c');if(c)c.classList.toggle('pick',on)})}
 function card(p,L){L=L||p.arr||[];const a=p.arr&&p.arr.length;return `<article class="c${p.pd>0||a?'':' vide'}${a?' arr':''}${SEL.has(p.ref)?' pick':''}" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${ck(p)}${img(p,1)}${abn(p)}</div>
    <div class="bd"><div class="nm">${esc(p.des||p.ref)}</div>
-   <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd><dt>Entrepôt</dt><dd>${whs(p)}</dd></dl>
+   <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd>${L.length?`<dt class="ar">Arrivage</dt><dd class="num ar">+${fmt(arq(p,L))}<small>${esc(arw(p,L))}</small></dd>`:''}<dt>Entrepôt</dt><dd>${whs(p)}${L.length&&!(p.pd>0)?`<small style="color:var(--mute)"> → ${[...new Set(L.map(a=>a.w).filter(Boolean))].join(', ')}</small>`:''}</dd></dl>
    ${L.length?shp(L[0])+(L.length>1?`<div class="m" style="font-size:12px;margin-top:4px">+ ${L.length-1} autre${L.length>2?'s':''} arrivage${L.length>2?'s':''} (${fmt(arq(p,L.slice(1)))} pcs)</div>`:''):''}
    <div class="pr num">${eur(p.prix)}</div></div></article>`}
 function run(){if(!D)return;chips();
@@ -254,7 +257,7 @@ function detail(ref){const p=D.R.find(x=>x.ref===ref);if(!p)return;
    <div class="ph big" id="dimg">${img(p,1)}${abn(p)}</div>${p.ph>1?`<div class="thumbs">${Array.from({length:p.ph},(_,i)=>`<button class="th" data-n="${i+1}" aria-pressed="${i===0}">${img(p,i+1)}</button>`).join('')}</div>`:''}
    <h3>${esc(p.des||p.ref)}</h3><div class="ref">${esc(p.ref)}</div>
    <div class="pr num">${eur(p.prix)}</div>
-   <div class="stk3"><div><small>Stock total</small><b class="num">${fmt(p.pd)}</b></div><div><small>Le Havre</small><b class="num">${fmt(p.lh)}</b></div><div><small>Rouen</small><b class="num">${fmt(p.ro)}</b></div>${p.lhr?`<div><small>Réservé</small><b class="num">${fmt(p.lhr)}</b></div>`:''}</div>
+   <div class="stk3"><div><small>Stock total</small><b class="num">${fmt(p.pd)}</b></div><div><small>Le Havre</small><b class="num">${fmt(p.lh)}</b></div><div><small>Rouen</small><b class="num">${fmt(p.ro)}</b></div>${p.lhr?`<div><small>Réservé</small><b class="num">${fmt(p.lhr)}</b></div>`:''}${p.arr&&p.arr.length?`<div class="arb"><small>Arrivage</small><b class="num">+${fmt(arq(p))}</b><small>${arw(p)}</small></div>`:''}</div>
    ${p.arr&&p.arr.length?`<div class="arrl"><b>Arrivages prévus · ${fmt(arq(p))} pcs</b>${p.arr.map(a=>shp(a,1)).join('')}</div>`:''}
    <dl class="kv">${row('Marque',esc(p.marque||''))}${row('Catégorie',esc(p.cat||''))}${row('Tailles',esc(p.taille||''))}${row('Caractéristiques',esc(p.carac||''))}${row('EAN',p.ean?`<span class="num">${esc(p.ean)}</span> <button class="cp" data-c="${esc(p.ean)}">Copier</button>`:'')}${row('EAN unitaires',p.eanu?`<span class="num">${esc(p.eanu).split(' ').join('<br>')}</span>`:'')}</dl>`;
   $('dw').classList.add('on');$('dx').focus();cur=p}
@@ -277,19 +280,19 @@ async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
     // ORDRE DES COLONNES COMMUN À TOUS LES EXCEL (identique au fichier du jour stock-iml.xlsx)
     const COLS=[['Photo',21,p=>null],['Référence',20,p=>p.ref],['Désignation',44,p=>p.des],['Marque',16,p=>p.marque],['Gamme',20,p=>p.gam],
       ['Caractéristiques',36,p=>p.carac],['EAN',16,p=>p.ean],['EAN unitaires',18,p=>p.eanu?String(p.eanu).trim().split(/\s+/).join(', '):null],['Prix (€)',11,p=>p.prix||null],
-      ['Rouen',11,p=>p.ro||0],['Le Havre',11,p=>p.lh||0],['Total',11,p=>(p.lh||0)+(p.ro||0)],['Arrivage',40,p=>p.arr&&p.arr.length?p.arr.map(a=>`${a.q} pcs · livr. ${lv(a)} · ${a.s==='PRF'?'expédié':'cde fournisseur'} · ${(FIA[a.f]||FIA['à qualifier'])[1].toLowerCase()}`).join('\n'):null],['Statut',14,p=>p.st]];
-    const STK=['Rouen','Le Havre','Total'],H0=2; // en-têtes sur 2 lignes : « Stock » regroupe Rouen / Le Havre / Total
+      ['Rouen',11,p=>p.ro||0],['Le Havre',11,p=>p.lh||0],['Total',11,p=>(p.lh||0)+(p.ro||0)],['À venir',11,p=>arq(p)||null],['Détail arrivage',40,p=>p.arr&&p.arr.length?p.arr.map(a=>`${a.q} pcs · livr. ${lv(a)} · ${a.s==='PRF'?'expédié':'cde fournisseur'} · ${(FIA[a.f]||FIA['à qualifier'])[1].toLowerCase()}`).join('\n'):null],['Statut',14,p=>p.st]];
+    const STK=['Rouen','Le Havre','Total','À venir'],H0=2; // en-têtes sur 2 lignes : « Stock » regroupe Rouen / Le Havre / Total
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Sélection');
     COLS.forEach(([h,w],j)=>{ws.getColumn(j+1).width=w;
       if(STK.includes(h))ws.getCell(2,j+1).value=h;else{ws.getCell(1,j+1).value=h;ws.mergeCells(1,j+1,2,j+1)}});
-    const s0=COLS.findIndex(c=>c[0]==='Rouen')+1;ws.getCell(1,s0).value='Stock';ws.mergeCells(1,s0,1,s0+2);
+    const s0=COLS.findIndex(c=>c[0]==='Rouen')+1;ws.getCell(1,s0).value='Stock';ws.mergeCells(1,s0,1,s0+3);
     [1,2].forEach(r=>{const row=ws.getRow(r);row.height=20;for(let j=1;j<=COLS.length;j++){const c=row.getCell(j);
       c.font={bold:true,color:{argb:'FFFFFFFF'},name:'Arial',size:10};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F3A5F'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true}}});
     ws.views=[{state:'frozen',xSplit:3,ySplit:H0}];
     const cv=document.createElement('canvas');cv.width=cv.height=300;const cx=cv.getContext('2d');
     for(let i=0;i<ps.length;i++){bt.textContent=`Produits ${i+1}/${ps.length}…`;const p=ps[i],row=ws.getRow(i+H0+1);row.height=113;
       COLS.forEach(([h,,f],j)=>{const c=row.getCell(j+1),v=f(p);if(v!==null&&v!==undefined&&v!=='')c.value=v;
-        c.alignment={vertical:'middle',wrapText:['Désignation','Caractéristiques','EAN unitaires','Arrivage'].includes(h)};c.font={name:'Arial',size:10,color:{argb:p.pd>0?'FF1A1A1A':'FF9A9A9A'}};
+        c.alignment={vertical:'middle',wrapText:['Désignation','Caractéristiques','EAN unitaires','Détail arrivage'].includes(h)};c.font={name:'Arial',size:10,color:{argb:p.pd>0?'FF1A1A1A':'FF9A9A9A'}};
         if(h==='Prix (€)'&&typeof v==='number')c.numFmt='#,##0.00 "€"';if(STK.includes(h))c.numFmt='#,##0';if(h==='EAN')c.numFmt='0'});
       if(p.ph>0){const bl=await (await fetch(`photos/${encodeURIComponent(p.ref.replace(/\//g,'_'))}/1.jpg?v=${D.V||''}`)).blob(),bm=await createImageBitmap(bl);
         cx.fillStyle='#fff';cx.fillRect(0,0,300,300);const k=Math.min(300/bm.width,300/bm.height);cx.drawImage(bm,(300-bm.width*k)/2,(300-bm.height*k)/2,bm.width*k,bm.height*k);
