@@ -101,9 +101,16 @@ button{cursor:pointer}
 .ph svg{opacity:.35}
 .c.vide{opacity:.5}.c.vide .ph img{filter:grayscale(1)}
 .c.arr{box-shadow:inset 0 0 0 2px var(--iml)}
-.ab{position:absolute;left:8px;right:8px;bottom:8px;background:var(--iml);color:#fff;border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.3;text-align:left}
-.ab b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.arrl{margin:14px 0 4px;background:var(--accbg);border-radius:16px;padding:12px 14px}.arrl b{color:var(--iml);font-size:12px;letter-spacing:.08em;text-transform:uppercase}.arrl ul{margin:6px 0 0;padding-left:18px}
+.ab{position:absolute;left:10px;bottom:10px;background:var(--iml);color:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sh{margin-top:8px;border-radius:14px;background:var(--accbg);padding:8px 10px;font-size:12px;line-height:1.45}
+.sh .t{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--iml)}.sh .t .q{margin-left:auto}
+.sh .l{font-weight:600}.sh .m{color:var(--mute)}
+.fd{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}.fd.h{background:#1e8e4e}.fd.a{background:#e08a00}.fd.u{background:#d32f2f}
+.fb{font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px;color:#fff}.fb.h{background:#1e8e4e}.fb.a{background:#e08a00}.fb.u{background:#d32f2f}
+.mo{margin:6px 0 12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.mo h2{margin:0;font-size:22px}.mo span{color:var(--mute);font-size:14px}
+.mo+.grid{margin-bottom:28px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:0 0 16px}.leg span{display:inline-flex;gap:6px;align-items:center}
+.arrl{margin:14px 0 4px}.arrl>b{color:var(--iml);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .ph img{width:100%;height:100%;object-fit:contain;border-radius:inherit;mix-blend-mode:multiply}
 .thumbs{display:flex;gap:8px;overflow-x:auto;flex:none}.th{flex:none;width:64px;height:64px;border-radius:12px;border:1px solid var(--line);background:var(--photo);padding:0;overflow:hidden}.th img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.th[aria-pressed=true]{border-color:var(--acc);border-width:2px}
 .ph{overflow:hidden;position:relative}
@@ -205,23 +212,39 @@ const eur=v=>(v?Number(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximu
 const img=(p,n,cls)=>p.ph>=n?`<img src="photos/${encodeURIComponent(p.ref.replace(/\//g,'_'))}/${n}.jpg?v=${D.V||''}" alt="" loading="lazy"${cls?` class="${cls}"`:''}>`:PH;
 const whs=p=>[p.lh>0||p.lhr>0?'Le Havre':'',p.ro>0?'Rouen':''].filter(Boolean).join(' · ')||'–';
 const dfr=d=>d?d.split('-').reverse().join('/'):'';
-const arq=p=>(p.arr||[]).reduce((s,a)=>s+a[0],0);
-const abn=p=>p.arr&&p.arr.length?`<div class="ab"><b>Arrivage</b>${fmt(arq(p))} pcs · ${p.arr.length>1?'à partir du ':''}${dfr(p.arr[0][1])}</div>`:'';
+const arq=(p,L)=>(L||p.arr||[]).reduce((s,a)=>s+a.q,0);
+const abn=p=>p.arr&&p.arr.length?`<div class="ab">Arrivage</div>`:'';
+const FIA={'haute':['h','Fiabilité haute'],'à qualifier':['a','À qualifier'],'ultra basse':['u','Fiabilité ultra basse']};
+const lv=a=>a.l1?`${dfr(a.l1).slice(0,5)}–${dfr(a.l2)}`:'date à confirmer';
+const shp=(a,full)=>{const f=FIA[a.f]||FIA['à qualifier'];return `<div class="sh"><div class="t"><b class="fd ${f[0]}" title="${f[1]}"></b>${a.s==='PRF'?'Expédié (PRF)':'Commande fournisseur'}<span class="q num">${fmt(a.q)} pcs</span></div>
+  <div class="l">Livraison entrepôt : ${lv(a)}</div>
+  <div class="m">ETD ${a.etd?dfr(a.etd):'–'} · ETA ${a.eta?dfr(a.eta):'–'}</div>
+  ${a.c?`<div class="m">Conteneur ${esc(a.c.join(', '))}</div>`:''}${a.b?`<div class="m">Booking ${esc(a.b)}</div>`:''}
+  ${full?`<div class="m"><span class="fb ${f[0]}">${f[1]}</span>${a.m||a.g?` · ${esc([a.m,a.g].filter(Boolean).join(' · '))}`:''}</div>`:''}</div>`};
+const MOIS=a=>a.l2?a.l2.slice(0,7):'~';
 const SEL=new Set();let LAST=[];
 const ck=p=>`<button class="ck" data-ck="${esc(p.ref)}" aria-pressed="${SEL.has(p.ref)}" aria-label="Sélectionner ${esc(p.ref)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></button>`;
 function updSel(){const n=SEL.size;$('selbar').classList.toggle('on',n>0);$('seln').textContent=`${fmt(n)} sélectionné${n>1?'s':''}`;
   document.querySelectorAll('[data-ck]').forEach(b=>{const on=SEL.has(b.dataset.ck);b.setAttribute('aria-pressed',on);const c=b.closest('.c');if(c)c.classList.toggle('pick',on)})}
-function card(p){const a=p.arr&&p.arr.length;return `<article class="c${p.pd>0||a?'':' vide'}${a?' arr':''}${SEL.has(p.ref)?' pick':''}" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${ck(p)}${img(p,1)}${abn(p)}</div>
+function card(p,L){L=L||p.arr||[];const a=p.arr&&p.arr.length;return `<article class="c${p.pd>0||a?'':' vide'}${a?' arr':''}${SEL.has(p.ref)?' pick':''}" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${ck(p)}${img(p,1)}${abn(p)}</div>
    <div class="bd"><div class="nm">${esc(p.des||p.ref)}</div>
    <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd><dt>Entrepôt</dt><dd>${whs(p)}</dd></dl>
+   ${L.length?shp(L[0])+(L.length>1?`<div class="m" style="font-size:12px;margin-top:4px">+ ${L.length-1} autre${L.length>2?'s':''} arrivage${L.length>2?'s':''} (${fmt(arq(p,L.slice(1)))} pcs)</div>`:''):''}
    <div class="pr num">${eur(p.prix)}</div></div></article>`}
 function run(){if(!D)return;chips();
   const rows=filt(),keep=new Set(rows.map(p=>p.ref)),so=$('so').value;
   const cmp=so==='qd'?(a,b)=>qty(b)-qty(a):so==='qa'?(a,b)=>qty(a)-qty(b):so==='mq'?(a,b)=>(a.marque||'~').localeCompare(b.marque||'~')||(a.des||a.ref).localeCompare(b.des||b.ref,'fr'):(a,b)=>(a.des||a.ref).localeCompare(b.des||b.ref,'fr');
   const rk=p=>p.pd>0?2:p.arr&&p.arr.length?1:0;const r=[...rows].sort((a,b)=>rk(b)-rk(a)||cmp(a,b)); // en stock, puis arrivages seuls, puis sans stock (grisés)
   LAST=r;
-  $('out').innerHTML=r.length?`<div class="grid">${r.slice(0,lim).map(card).join('')}</div>`:'<div class="empty">Aucun produit.</div>';
-  more=r.length>lim;
+  if(S.st==='Arrivage'&&r.length){const G={};for(const p of r)for(const a of p.arr)(G[MOIS(a)]=G[MOIS(a)]||new Map()).set(p.ref,[...((G[MOIS(a)].get(p.ref))||[]),a]);
+    const by=new Map(r.map(p=>[p.ref,p]));
+    $('out').innerHTML=`<div class="leg"><span><b class="fd h"></b>Haute : expédié, n° de conteneur</span><span><b class="fd a"></b>À qualifier</span><span><b class="fd u"></b>Ultra basse : commande fournisseur sans booking ni conteneur</span><span>Livraison entrepôt = ETA + 8 à 10 jours</span></div>`+
+      Object.keys(G).sort().map(k=>{const m=G[k],tot=[...m.values()].flat().reduce((s,a)=>s+a.q,0);
+        let t=k==='~'?'Date à confirmer':new Date(k+'-15').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});t=t[0].toUpperCase()+t.slice(1);
+        return `<div class="mo"><h2>${t}</h2><span>${fmt(m.size)} produit${m.size>1?'s':''} · ${fmt(tot)} pièces attendues</span></div><div class="grid">${[...m].map(([ref,L])=>card(by.get(ref),L)).join('')}</div>`}).join('');
+    more=false}
+  else{$('out').innerHTML=r.length?`<div class="grid">${r.slice(0,lim).map(p=>card(p)).join('')}</div>`:'<div class="empty">Aucun produit.</div>';
+  more=r.length>lim}
   $('tot').textContent=`${fmt(rows.length)} références`;
   try{localStorage.setItem('imlf3',JSON.stringify({S,q:$('q').value,mq:$('mq').value,so}))}catch(e){}}
 let lim=60,more=false;
@@ -232,7 +255,7 @@ function detail(ref){const p=D.R.find(x=>x.ref===ref);if(!p)return;
    <h3>${esc(p.des||p.ref)}</h3><div class="ref">${esc(p.ref)}</div>
    <div class="pr num">${eur(p.prix)}</div>
    <div class="stk3"><div><small>Stock total</small><b class="num">${fmt(p.pd)}</b></div><div><small>Le Havre</small><b class="num">${fmt(p.lh)}</b></div><div><small>Rouen</small><b class="num">${fmt(p.ro)}</b></div>${p.lhr?`<div><small>Réservé</small><b class="num">${fmt(p.lhr)}</b></div>`:''}</div>
-   ${p.arr&&p.arr.length?`<div class="arrl"><b>Arrivage prévu</b><ul>${p.arr.map(a=>`<li><span class="num">${fmt(a[0])}</span> pcs le ${dfr(a[1])} · ${a[2]==='PRF'?'expédié':'commandé, pas encore expédié'}</li>`).join('')}</ul></div>`:''}
+   ${p.arr&&p.arr.length?`<div class="arrl"><b>Arrivages prévus · ${fmt(arq(p))} pcs</b>${p.arr.map(a=>shp(a,1)).join('')}</div>`:''}
    <dl class="kv">${row('Marque',esc(p.marque||''))}${row('Catégorie',esc(p.cat||''))}${row('Tailles',esc(p.taille||''))}${row('Caractéristiques',esc(p.carac||''))}${row('EAN',p.ean?`<span class="num">${esc(p.ean)}</span> <button class="cp" data-c="${esc(p.ean)}">Copier</button>`:'')}${row('EAN unitaires',p.eanu?`<span class="num">${esc(p.eanu).split(' ').join('<br>')}</span>`:'')}</dl>`;
   $('dw').classList.add('on');$('dx').focus();cur=p}
 let cur=null;
@@ -254,7 +277,7 @@ async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
     // ORDRE DES COLONNES COMMUN À TOUS LES EXCEL (identique au fichier du jour stock-iml.xlsx)
     const COLS=[['Photo',21,p=>null],['Référence',20,p=>p.ref],['Désignation',44,p=>p.des],['Marque',16,p=>p.marque],['Gamme',20,p=>p.gam],
       ['Caractéristiques',36,p=>p.carac],['EAN',16,p=>p.ean],['EAN unitaires',18,p=>p.eanu?String(p.eanu).trim().split(/\s+/).join(', '):null],['Prix (€)',11,p=>p.prix||null],
-      ['Rouen',11,p=>p.ro||0],['Le Havre',11,p=>p.lh||0],['Total',11,p=>(p.lh||0)+(p.ro||0)],['Arrivage',24,p=>p.arr&&p.arr.length?p.arr.map(a=>`${a[0]} pcs le ${dfr(a[1])}`).join(' + '):null],['Statut',14,p=>p.st]];
+      ['Rouen',11,p=>p.ro||0],['Le Havre',11,p=>p.lh||0],['Total',11,p=>(p.lh||0)+(p.ro||0)],['Arrivage',40,p=>p.arr&&p.arr.length?p.arr.map(a=>`${a.q} pcs · livr. ${lv(a)} · ${a.s==='PRF'?'expédié':'cde fournisseur'} · ${(FIA[a.f]||FIA['à qualifier'])[1].toLowerCase()}`).join('\n'):null],['Statut',14,p=>p.st]];
     const STK=['Rouen','Le Havre','Total'],H0=2; // en-têtes sur 2 lignes : « Stock » regroupe Rouen / Le Havre / Total
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Sélection');
     COLS.forEach(([h,w],j)=>{ws.getColumn(j+1).width=w;
@@ -266,7 +289,7 @@ async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
     const cv=document.createElement('canvas');cv.width=cv.height=300;const cx=cv.getContext('2d');
     for(let i=0;i<ps.length;i++){bt.textContent=`Produits ${i+1}/${ps.length}…`;const p=ps[i],row=ws.getRow(i+H0+1);row.height=113;
       COLS.forEach(([h,,f],j)=>{const c=row.getCell(j+1),v=f(p);if(v!==null&&v!==undefined&&v!=='')c.value=v;
-        c.alignment={vertical:'middle',wrapText:['Désignation','Caractéristiques','EAN unitaires'].includes(h)};c.font={name:'Arial',size:10,color:{argb:p.pd>0?'FF1A1A1A':'FF9A9A9A'}};
+        c.alignment={vertical:'middle',wrapText:['Désignation','Caractéristiques','EAN unitaires','Arrivage'].includes(h)};c.font={name:'Arial',size:10,color:{argb:p.pd>0?'FF1A1A1A':'FF9A9A9A'}};
         if(h==='Prix (€)'&&typeof v==='number')c.numFmt='#,##0.00 "€"';if(STK.includes(h))c.numFmt='#,##0';if(h==='EAN')c.numFmt='0'});
       if(p.ph>0){const bl=await (await fetch(`photos/${encodeURIComponent(p.ref.replace(/\//g,'_'))}/1.jpg?v=${D.V||''}`)).blob(),bm=await createImageBitmap(bl);
         cx.fillStyle='#fff';cx.fillRect(0,0,300,300);const k=Math.min(300/bm.width,300/bm.height);cx.drawImage(bm,(300-bm.width*k)/2,(300-bm.height*k)/2,bm.width*k,bm.height*k);
