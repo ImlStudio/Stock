@@ -100,6 +100,10 @@ button{cursor:pointer}
 .ph{aspect-ratio:1/1;border-radius:18px;background:var(--photo);display:grid;place-items:center;color:var(--mute)}
 .ph svg{opacity:.35}
 .c.vide{opacity:.5}.c.vide .ph img{filter:grayscale(1)}
+.c.arr{box-shadow:inset 0 0 0 2px var(--iml)}
+.ab{position:absolute;left:8px;right:8px;bottom:8px;background:var(--iml);color:#fff;border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.3;text-align:left}
+.ab b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.arrl{margin:14px 0 4px;background:var(--accbg);border-radius:16px;padding:12px 14px}.arrl b{color:var(--iml);font-size:12px;letter-spacing:.08em;text-transform:uppercase}.arrl ul{margin:6px 0 0;padding-left:18px}
 .ph img{width:100%;height:100%;object-fit:contain;border-radius:inherit;mix-blend-mode:multiply}
 .thumbs{display:flex;gap:8px;overflow-x:auto;flex:none}.th{flex:none;width:64px;height:64px;border-radius:12px;border:1px solid var(--line);background:var(--photo);padding:0;overflow:hidden}.th img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.th[aria-pressed=true]{border-color:var(--acc);border-width:2px}
 .ph{overflow:hidden;position:relative}
@@ -182,9 +186,9 @@ function init(d){D=d;
   opts('mq',[...new Set(d.R.map(p=>p.marque).filter(Boolean))].sort());
   run()}
 function chips(){const base=filt({skip:true});
-  const cnt={st:{'':base.length,Disponible:0,'Tout réservé':0,Rupture:0,Bas:0},ent:{'':base.length,'Le Havre':0,Rouen:0}};
-  for(const p of base){if(p.pd>0)cnt.st.Disponible++;if(p.st==='Tout réservé')cnt.st['Tout réservé']++;if(!(p.pd>0)&&p.st!=='Tout réservé')cnt.st.Rupture++;if(p.pd>0&&p.pd<LOW)cnt.st.Bas++;if(p.lh>0||p.lhr>0)cnt.ent['Le Havre']++;if(p.ro>0)cnt.ent.Rouen++}
-  const lab={st:[['','Tous'],['Disponible','Disponible'],['Tout réservé','Réservé'],['Rupture','Sans stock'],['Bas','Stock bas']],ent:[['','Tous'],['Le Havre','Le Havre'],['Rouen','Rouen']]};
+  const cnt={st:{'':base.length,Disponible:0,Arrivage:0,'Tout réservé':0,Rupture:0,Bas:0},ent:{'':base.length,'Le Havre':0,Rouen:0}};
+  for(const p of base){if(p.pd>0)cnt.st.Disponible++;if(p.arr&&p.arr.length)cnt.st.Arrivage++;if(p.st==='Tout réservé')cnt.st['Tout réservé']++;if(!(p.pd>0)&&p.st!=='Tout réservé'&&!(p.arr&&p.arr.length))cnt.st.Rupture++;if(p.pd>0&&p.pd<LOW)cnt.st.Bas++;if(p.lh>0||p.lhr>0)cnt.ent['Le Havre']++;if(p.ro>0)cnt.ent.Rouen++}
+  const lab={st:[['','Tous'],['Disponible','Disponible'],['Arrivage','En arrivage'],['Tout réservé','Réservé'],['Rupture','Sans stock'],['Bas','Stock bas']],ent:[['','Tous'],['Le Havre','Le Havre'],['Rouen','Rouen']]};
   for(const f of['st','ent'])document.querySelector(`[data-f=${f}]`).innerHTML=lab[f].map(([v,l])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${S[f]===v}">${l}<span>${fmt(cnt[f][v])}</span></button>`).join('');
   const fams=['Bagagerie','Maroquinerie','EPCS','Autres'],cf={};for(const p of D.R)if(p.fam)cf[p.fam]=(cf[p.fam]||0)+1;
   document.querySelector('[data-f=fam]').innerHTML=[['','Tout',D.R.length],...fams.filter(f=>cf[f]).map(f=>[f,f,cf[f]])].map(([v,l,n])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${S.fam===v}">${l}<span>${fmt(n)}</span></button>`).join('');
@@ -194,24 +198,27 @@ function chips(){const base=filt({skip:true});
 function filt(o={}){const q=$('q').value.trim().toLowerCase(),mq=$('mq').value,pmin=parseFloat($('pmin').value),pmax=parseFloat($('pmax').value);
   return D.R.filter(p=>(!q||[p.ref,p.ean,p.eanu,p.des].some(v=>v&&String(v).toLowerCase().includes(q)))&&(!mq||p.marque===mq)&&(!S.fam||p.fam===S.fam)&&(!S.cf.length||S.cf.includes(p.cf))
    &&(isNaN(pmin)||p.prix>=pmin)&&(isNaN(pmax)||p.prix<=pmax)
-   &&(o.skip||((!S.st||(S.st==='Disponible'?p.pd>0:S.st==='Bas'?p.pd>0&&p.pd<LOW:S.st==='Rupture'?!(p.pd>0)&&p.st!=='Tout réservé':p.st==='Tout réservé'))&&(!S.ent||(S.ent==='Le Havre'?p.lh>0||p.lhr>0:p.ro>0)))))}
+   &&(o.skip||((!S.st||(S.st==='Disponible'?p.pd>0:S.st==='Bas'?p.pd>0&&p.pd<LOW:S.st==='Arrivage'?!!(p.arr&&p.arr.length):S.st==='Rupture'?!(p.pd>0)&&p.st!=='Tout réservé'&&!(p.arr&&p.arr.length):p.st==='Tout réservé'))&&(!S.ent||(S.ent==='Le Havre'?p.lh>0||p.lhr>0:p.ro>0)))))}
 const PH='<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="36" height="28" rx="4"/><circle cx="18" cy="21" r="4"/><path d="M8 36l11-10 8 7 6-5 9 8"/></svg>';
 const qty=p=>S.ent==='Le Havre'?p.lh:S.ent==='Rouen'?p.ro:p.pd;
 const eur=v=>(v?Number(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'00,00')+' €';
 const img=(p,n,cls)=>p.ph>=n?`<img src="photos/${encodeURIComponent(p.ref.replace(/\//g,'_'))}/${n}.jpg?v=${D.V||''}" alt="" loading="lazy"${cls?` class="${cls}"`:''}>`:PH;
 const whs=p=>[p.lh>0||p.lhr>0?'Le Havre':'',p.ro>0?'Rouen':''].filter(Boolean).join(' · ')||'–';
+const dfr=d=>d?d.split('-').reverse().join('/'):'';
+const arq=p=>(p.arr||[]).reduce((s,a)=>s+a[0],0);
+const abn=p=>p.arr&&p.arr.length?`<div class="ab"><b>Arrivage</b>${fmt(arq(p))} pcs · ${p.arr.length>1?'à partir du ':''}${dfr(p.arr[0][1])}</div>`:'';
 const SEL=new Set();let LAST=[];
 const ck=p=>`<button class="ck" data-ck="${esc(p.ref)}" aria-pressed="${SEL.has(p.ref)}" aria-label="Sélectionner ${esc(p.ref)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></button>`;
 function updSel(){const n=SEL.size;$('selbar').classList.toggle('on',n>0);$('seln').textContent=`${fmt(n)} sélectionné${n>1?'s':''}`;
   document.querySelectorAll('[data-ck]').forEach(b=>{const on=SEL.has(b.dataset.ck);b.setAttribute('aria-pressed',on);const c=b.closest('.c');if(c)c.classList.toggle('pick',on)})}
-function card(p){return `<article class="c${p.pd>0?'':' vide'}${SEL.has(p.ref)?' pick':''}" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${ck(p)}${img(p,1)}</div>
+function card(p){const a=p.arr&&p.arr.length;return `<article class="c${p.pd>0||a?'':' vide'}${a?' arr':''}${SEL.has(p.ref)?' pick':''}" tabindex="0" data-r="${esc(p.ref)}"><div class="ph">${ck(p)}${img(p,1)}${abn(p)}</div>
    <div class="bd"><div class="nm">${esc(p.des||p.ref)}</div>
    <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd><dt>Entrepôt</dt><dd>${whs(p)}</dd></dl>
    <div class="pr num">${eur(p.prix)}</div></div></article>`}
 function run(){if(!D)return;chips();
   const rows=filt(),keep=new Set(rows.map(p=>p.ref)),so=$('so').value;
   const cmp=so==='qd'?(a,b)=>qty(b)-qty(a):so==='qa'?(a,b)=>qty(a)-qty(b):so==='mq'?(a,b)=>(a.marque||'~').localeCompare(b.marque||'~')||(a.des||a.ref).localeCompare(b.des||b.ref,'fr'):(a,b)=>(a.des||a.ref).localeCompare(b.des||b.ref,'fr');
-  const r=[...rows].sort((a,b)=>(b.pd>0)-(a.pd>0)||cmp(a,b)); // sans stock (grisés) en fin de liste
+  const rk=p=>p.pd>0?2:p.arr&&p.arr.length?1:0;const r=[...rows].sort((a,b)=>rk(b)-rk(a)||cmp(a,b)); // en stock, puis arrivages seuls, puis sans stock (grisés)
   LAST=r;
   $('out').innerHTML=r.length?`<div class="grid">${r.slice(0,lim).map(card).join('')}</div>`:'<div class="empty">Aucun produit.</div>';
   more=r.length>lim;
@@ -221,10 +228,11 @@ let lim=60,more=false;
 function detail(ref){const p=D.R.find(x=>x.ref===ref);if(!p)return;
   const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
   $('dt').innerHTML=`<button class="ib x" id="dx" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-   <div class="ph big" id="dimg">${img(p,1)}</div>${p.ph>1?`<div class="thumbs">${Array.from({length:p.ph},(_,i)=>`<button class="th" data-n="${i+1}" aria-pressed="${i===0}">${img(p,i+1)}</button>`).join('')}</div>`:''}
+   <div class="ph big" id="dimg">${img(p,1)}${abn(p)}</div>${p.ph>1?`<div class="thumbs">${Array.from({length:p.ph},(_,i)=>`<button class="th" data-n="${i+1}" aria-pressed="${i===0}">${img(p,i+1)}</button>`).join('')}</div>`:''}
    <h3>${esc(p.des||p.ref)}</h3><div class="ref">${esc(p.ref)}</div>
    <div class="pr num">${eur(p.prix)}</div>
    <div class="stk3"><div><small>Stock total</small><b class="num">${fmt(p.pd)}</b></div><div><small>Le Havre</small><b class="num">${fmt(p.lh)}</b></div><div><small>Rouen</small><b class="num">${fmt(p.ro)}</b></div>${p.lhr?`<div><small>Réservé</small><b class="num">${fmt(p.lhr)}</b></div>`:''}</div>
+   ${p.arr&&p.arr.length?`<div class="arrl"><b>Arrivage prévu</b><ul>${p.arr.map(a=>`<li><span class="num">${fmt(a[0])}</span> pcs le ${dfr(a[1])} · ${a[2]==='PRF'?'expédié':'commandé, pas encore expédié'}</li>`).join('')}</ul></div>`:''}
    <dl class="kv">${row('Marque',esc(p.marque||''))}${row('Catégorie',esc(p.cat||''))}${row('Tailles',esc(p.taille||''))}${row('Caractéristiques',esc(p.carac||''))}${row('EAN',p.ean?`<span class="num">${esc(p.ean)}</span> <button class="cp" data-c="${esc(p.ean)}">Copier</button>`:'')}${row('EAN unitaires',p.eanu?`<span class="num">${esc(p.eanu).split(' ').join('<br>')}</span>`:'')}</dl>`;
   $('dw').classList.add('on');$('dx').focus();cur=p}
 let cur=null;
@@ -246,7 +254,7 @@ async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
     // ORDRE DES COLONNES COMMUN À TOUS LES EXCEL (identique au fichier du jour stock-iml.xlsx)
     const COLS=[['Photo',21,p=>null],['Référence',20,p=>p.ref],['Désignation',44,p=>p.des],['Marque',16,p=>p.marque],['Gamme',20,p=>p.gam],
       ['Caractéristiques',36,p=>p.carac],['EAN',16,p=>p.ean],['EAN unitaires',18,p=>p.eanu?String(p.eanu).trim().split(/\s+/).join(', '):null],['Prix (€)',11,p=>p.prix||null],
-      ['Rouen',11,p=>p.ro||0],['Le Havre',11,p=>p.lh||0],['Total',11,p=>(p.lh||0)+(p.ro||0)],['Statut',14,p=>p.st]];
+      ['Rouen',11,p=>p.ro||0],['Le Havre',11,p=>p.lh||0],['Total',11,p=>(p.lh||0)+(p.ro||0)],['Arrivage',24,p=>p.arr&&p.arr.length?p.arr.map(a=>`${a[0]} pcs le ${dfr(a[1])}`).join(' + '):null],['Statut',14,p=>p.st]];
     const STK=['Rouen','Le Havre','Total'],H0=2; // en-têtes sur 2 lignes : « Stock » regroupe Rouen / Le Havre / Total
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Sélection');
     COLS.forEach(([h,w],j)=>{ws.getColumn(j+1).width=w;
