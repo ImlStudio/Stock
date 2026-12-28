@@ -178,7 +178,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>n==null?'–':Number(n).toLocaleString('fr-FR');
 const LOW=20;
 let D,S={st:'',ent:'',fam:'',cf:[]};
-function load(){fetch('data/stock.json',{cache:'no-store'}).then(r=>r.json()).then(init).catch(()=>{$('out').innerHTML='<div class="empty">Impossible de charger les données.</div>'})}
+function load(){fetch('data/stock.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(init).catch(()=>{$('out').innerHTML='<div class="empty">Impossible de charger les données.</div>'})}
 function init(d){D=d;
   for(const p of d.R)p.prix=p.prix??0;
   $('upd').innerHTML=`Mis à jour le <strong>${esc(d.LH||'07/12/2026')}</strong>`;
