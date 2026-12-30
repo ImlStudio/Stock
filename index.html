@@ -45,16 +45,18 @@ button{cursor:pointer}
 
 <style>
 .main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;min-height:0}
-.side{background:var(--panel);backdrop-filter:blur(18px);border-radius:28px;padding:14px 14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.side{background:var(--panel);backdrop-filter:blur(18px);border-radius:28px;padding:12px 14px;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .side h4 b{font-weight:600;color:var(--txt,inherit);letter-spacing:0;margin-left:4px}
 .sw{display:flex;flex-wrap:wrap;gap:4px}
 .sw .chip{min-height:27px;padding:2px 8px 2px 4px;gap:5px;font-size:12px}
 .sw i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
 .sw .chip[aria-pressed=true] i{outline:2px solid var(--acc);outline-offset:1px}
-.side h4{margin:0 0 6px;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:.04em}
+.side h4{margin:0 0 4px;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:.04em}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{white-space:nowrap;font-size:12.5px;border:1px solid var(--line);background:var(--solid);border-radius:11px;padding:4px 7px;display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:500;min-height:32px;text-align:left}
 .side .chip span{font-size:10.5px;padding:0 5px}
+.side .chip{min-height:28px;padding:3px 7px}.side .sw .chip{min-height:25px}
+.side .chips{gap:5px}
 .chip span{font-size:12px;color:var(--mute);background:var(--soft);border-radius:8px;padding:1px 7px}
 .chip[aria-pressed=true]{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
 .chip[aria-pressed=true] span{background:var(--acc);color:#fff}
@@ -68,6 +70,7 @@ button{cursor:pointer}
 </style>
 <div class="main" id="vstock">
 <aside class="side" id="side" aria-label="Filtres">
+  <div><h4>CATÉGORIE</h4><div class="chips" data-f="fam"></div></div>
   <div><h4>DISPONIBILITÉ</h4><div class="chips" data-f="st"></div></div>
   <div><h4>ENTREPÔT</h4><div class="chips" data-f="ent"></div></div>
   <div><h4>MARQUE</h4><select class="sel" id="mq"><option value="">Toutes les marques</option></select></div>
@@ -105,6 +108,10 @@ button{cursor:pointer}
 .sh{margin-top:8px;border-radius:14px;background:var(--accbg);padding:8px 10px;font-size:12px;line-height:1.45}
 .sh .t{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--iml)}.sh .t .q{margin-left:auto}
 .sh .l{font-weight:600}.sh .m{color:var(--mute)}
+.sh .no{white-space:nowrap;font-weight:600;color:var(--txt,#1d2440);margin-left:2px}
+.sh .lv{margin-top:4px;display:flex;flex-direction:column}.sh .lv small{color:var(--mute);font-size:11px}.sh .lv b{font-size:15px;font-weight:700;color:var(--iml)}
+.ft{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute)}.ft b{color:var(--txt,#1d2440);font-weight:600}
+.sh .ft{border-top:1px solid rgba(31,45,122,.12)}
 .fd{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}.fd.h{background:#1e8e4e}.fd.a{background:#e08a00}.fd.u{background:#d32f2f}
 .fb{font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px;color:#fff}.fb.h{background:#1e8e4e}.fb.a{background:#e08a00}.fb.u{background:#d32f2f}
 .mo{margin:6px 0 12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.mo h2{margin:0;font-size:22px}.mo span{color:var(--mute);font-size:14px}
@@ -159,7 +166,7 @@ button{cursor:pointer}
     <div class="ttl"><h1>Produits</h1><span id="tot"></span></div>
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Référence, EAN, nom du produit…" aria-label="Rechercher"></label>
   </div>
-  <div class="catrow"><div class="cats" data-f="fam" role="group" aria-label="Catégorie"></div><select class="sel sort" id="so" aria-label="Trier par"><option value="az">Trier : nom A → Z</option><option value="qd">Trier : stock décroissant</option><option value="qa">Trier : stock croissant</option><option value="mq">Trier : marque</option></select></div>
+  <div class="catrow"><div class="cats" data-f="mo" role="group" aria-label="Mois de livraison"></div><select class="sel sort" id="so" aria-label="Trier par"><option value="az">Trier : nom A → Z</option><option value="qd">Trier : stock décroissant</option><option value="qa">Trier : stock croissant</option><option value="mq">Trier : marque</option></select></div>
   <div class="scroll" id="scr"><div id="out"><div class="empty">Chargement du stock…</div></div></div>
 </section>
 </div>
@@ -186,7 +193,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null?'–':Number(n).toLocaleString('fr-FR');
 const LOW=20;
-let D,S={st:'',ent:'',fam:'',cf:[]};
+let D,S={st:'',ent:'',fam:'',cf:[],mo:''};
 function load(){fetch('data/stock.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(init).catch(()=>{$('out').innerHTML='<div class="empty">Impossible de charger les données.</div>'})}
 function init(d){D=d;
   for(const p of d.R)p.prix=p.prix??0;
@@ -199,8 +206,8 @@ function chips(){const base=filt({skip:true});
   for(const p of base){if(p.pd>0)cnt.st.Disponible++;if(p.arr&&p.arr.length)cnt.st.Arrivage++;if(p.st==='Tout réservé')cnt.st['Tout réservé']++;if(!(p.pd>0)&&p.st!=='Tout réservé'&&!(p.arr&&p.arr.length))cnt.st.Rupture++;if(p.pd>0&&p.pd<LOW)cnt.st.Bas++;if(p.lh>0||p.lhr>0)cnt.ent['Le Havre']++;if(p.ro>0)cnt.ent.Rouen++}
   const lab={st:[['','Tous'],['Disponible','Disponible'],['Arrivage','En arrivage'],['Tout réservé','Réservé'],['Rupture','Sans stock'],['Bas','Stock bas']],ent:[['','Tous'],['Le Havre','Le Havre'],['Rouen','Rouen']]};
   for(const f of['st','ent'])document.querySelector(`[data-f=${f}]`).innerHTML=lab[f].map(([v,l])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${S[f]===v}">${l}<span>${fmt(cnt[f][v])}</span></button>`).join('');
-  const fams=['Bagagerie','Maroquinerie','EPCS','Autres'],cf={};for(const p of D.R)if(p.fam)cf[p.fam]=(cf[p.fam]||0)+1;
-  document.querySelector('[data-f=fam]').innerHTML=[['','Tout',D.R.length],...fams.filter(f=>cf[f]).map(f=>[f,f,cf[f]])].map(([v,l,n])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${S.fam===v}">${l}<span>${fmt(n)}</span></button>`).join('');
+  const fams=['Bagagerie','Maroquinerie','Petit électroménager','Parfums','Literie','Textile','Accessoires de voyage','Piscine','Plein air','Alimentaire','Jouets','Chaussures'],cf={};for(const p of D.R)if(p.fam)cf[p.fam]=(cf[p.fam]||0)+1;
+  const CL={'Petit électroménager':'Électroménager','Accessoires de voyage':'Accessoires'};document.querySelector('[data-f=fam]').innerHTML=[['','Toutes',D.R.length],...fams.filter(f=>cf[f]).map(f=>[f,CL[f]||f,cf[f]])].map(([v,l,n])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${S.fam===v}">${l}<span>${fmt(n)}</span></button>`).join('');
   const cols={};for(const p of D.R)if(p.cf&&(!S.fam||p.fam===S.fam))cols[p.cf]=(cols[p.cf]||0)+1;
   document.querySelector('[data-cf]').innerHTML=Object.keys(D.CF||{}).filter(c=>cols[c]).map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${S.cf.includes(c)}"><i style="background:${D.CF[c]}"></i>${esc(c)}</button>`).join('');
   $('cfn').textContent=S.cf.length?`· ${S.cf.length} choisie${S.cf.length>1?'s':''}`:''}
@@ -219,11 +226,10 @@ const arw=(p,L)=>{const m={};for(const a of (L||p.arr||[]))m[a.w||'?']=(m[a.w||'
 const abn=p=>p.arr&&p.arr.length?`<div class="ab">Arrivage</div>`:'';
 const FIA={'haute':['h','Fiabilité haute'],'à qualifier':['a','À qualifier'],'ultra basse':['u','Fiabilité ultra basse']};
 const lv=a=>a.l1?`${dfr(a.l1).slice(0,5)}–${dfr(a.l2)}`:'date à confirmer';
-const shp=(a,full)=>{const f=FIA[a.f]||FIA['à qualifier'];return `<div class="sh"><div class="t"><b class="fd ${f[0]}" title="${f[1]}"></b>${a.s==='PRF'?'Expédié (PRF)':'Commande fournisseur'}<span class="q num">${fmt(a.q)} pcs</span></div>
-  <div class="l">Livraison ${a.w?esc(a.w):'entrepôt'} : ${lv(a)}</div>
-  <div class="m">ETD ${a.etd?dfr(a.etd):'–'} · ETA ${a.eta?dfr(a.eta):'–'}</div>
-  ${a.c?`<div class="m">Conteneur ${esc(a.c.join(', '))}</div>`:''}${a.b?`<div class="m">Booking ${esc(a.b)}</div>`:''}
-  ${full?`<div class="m"><span class="fb ${f[0]}">${f[1]}</span>${a.m||a.g?` · ${esc([a.m,a.g].filter(Boolean).join(' · '))}`:''}</div>`:''}</div>`};
+const pied=a=>`<div class="ft"><span>ETD <b class="num">${a.etd?dfr(a.etd):'–'}</b></span><span>ETA <b class="num">${a.eta?dfr(a.eta):'–'}</b></span><span>${a.c?'Conteneur':'Booking'} <b class="num">${esc(a.c?a.c.join(', '):(a.b||'–'))}</b></span></div>`;
+const shp=(a,full)=>{const f=FIA[a.f]||FIA['à qualifier'];return `<div class="sh"><div class="t"><b class="fd ${f[0]}" title="${f[1]}"></b>${a.s==='PRF'?'Expédié':'Cde fournisseur'}${a.o?` <span class="no">n°&nbsp;${esc(a.o)}</span>`:''}<span class="q num">${fmt(a.q)} pcs</span></div>
+  <div class="lv"><small>Livraison${a.w?' '+esc(a.w):''}</small><b class="num">${lv(a)}</b></div>
+  ${full?`${pied(a)}<div class="m"><span class="fb ${f[0]}">${f[1]}</span>${a.m||a.g?` · ${esc([a.m,a.g].filter(Boolean).join(' · '))}`:''}</div>`:''}</div>`};
 const MOIS=a=>a.l2?a.l2.slice(0,7):'~';
 const SEL=new Set();let LAST=[];
 const ck=p=>`<button class="ck" data-ck="${esc(p.ref)}" aria-pressed="${SEL.has(p.ref)}" aria-label="Sélectionner ${esc(p.ref)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></button>`;
@@ -233,17 +239,23 @@ function card(p,L){L=L||p.arr||[];const a=p.arr&&p.arr.length;return `<article c
    <div class="bd"><div class="nm">${esc(p.des||p.ref)}</div>
    <dl class="kv"><dt>EAN</dt><dd class="num">${esc(p.ean||'–')}</dd><dt>Stock</dt><dd class="num">${fmt(qty(p))}</dd>${L.length?`<dt class="ar">Arrivage</dt><dd class="num ar">+${fmt(arq(p,L))}<small>${esc(arw(p,L))}</small></dd>`:''}<dt>Entrepôt</dt><dd>${whs(p)}${L.length&&!(p.pd>0)?`<small style="color:var(--mute)"> → ${[...new Set(L.map(a=>a.w).filter(Boolean))].join(', ')}</small>`:''}</dd></dl>
    ${L.length?shp(L[0])+(L.length>1?`<div class="m" style="font-size:12px;margin-top:4px">+ ${L.length-1} autre${L.length>2?'s':''} arrivage${L.length>2?'s':''} (${fmt(arq(p,L.slice(1)))} pcs)</div>`:''):''}
-   <div class="pr num">${eur(p.prix)}</div></div></article>`}
+   <div class="pr num">${eur(p.prix)}</div>${L.length?pied(L[0]):''}</div></article>`}
+const MNOM=k=>{if(k==='~')return 'Date à confirmer';const t=new Date(k+'-15').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)};
+function moChips(rows){const el=document.querySelector('[data-f=mo]');if(S.st!=='Arrivage'){el.innerHTML='';S.mo='';return}
+  const c={};for(const p of rows)for(const k of new Set((p.arr||[]).map(MOIS)))c[k]=(c[k]||0)+1;
+  if(S.mo&&!c[S.mo])S.mo='';
+  el.innerHTML=[['','Tous les mois',rows.length],...Object.keys(c).sort().map(k=>[k,MNOM(k),c[k]])].map(([v,l,n])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${S.mo===v}">${l}<span>${fmt(n)}</span></button>`).join('')}
 function run(){if(!D)return;chips();
   const rows=filt(),keep=new Set(rows.map(p=>p.ref)),so=$('so').value;
   const cmp=so==='qd'?(a,b)=>qty(b)-qty(a):so==='qa'?(a,b)=>qty(a)-qty(b):so==='mq'?(a,b)=>(a.marque||'~').localeCompare(b.marque||'~')||(a.des||a.ref).localeCompare(b.des||b.ref,'fr'):(a,b)=>(a.des||a.ref).localeCompare(b.des||b.ref,'fr');
   const rk=p=>p.pd>0?2:p.arr&&p.arr.length?1:0;const r=[...rows].sort((a,b)=>rk(b)-rk(a)||cmp(a,b)); // en stock, puis arrivages seuls, puis sans stock (grisés)
   LAST=r;
-  if(S.st==='Arrivage'&&r.length){const G={};for(const p of r)for(const a of p.arr)(G[MOIS(a)]=G[MOIS(a)]||new Map()).set(p.ref,[...((G[MOIS(a)].get(p.ref))||[]),a]);
+  if(S.st==='Arrivage')moChips(r);else moChips([]);
+  if(S.st==='Arrivage'&&r.length){const G={};for(const p of r)for(const a of p.arr)if(!S.mo||MOIS(a)===S.mo)(G[MOIS(a)]=G[MOIS(a)]||new Map()).set(p.ref,[...((G[MOIS(a)].get(p.ref))||[]),a]);
     const by=new Map(r.map(p=>[p.ref,p]));
     $('out').innerHTML=`<div class="leg"><span><b class="fd h"></b>Haute : expédié, n° de conteneur</span><span><b class="fd a"></b>À qualifier</span><span><b class="fd u"></b>Ultra basse : commande fournisseur sans booking ni conteneur</span><span>Livraison entrepôt = ETA + 8 à 10 jours</span></div>`+
       Object.keys(G).sort().map(k=>{const m=G[k],tot=[...m.values()].flat().reduce((s,a)=>s+a.q,0);
-        let t=k==='~'?'Date à confirmer':new Date(k+'-15').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});t=t[0].toUpperCase()+t.slice(1);
+        const t=MNOM(k);
         return `<div class="mo"><h2>${t}</h2><span>${fmt(m.size)} produit${m.size>1?'s':''} · ${fmt(tot)} pièces attendues</span></div><div class="grid">${[...m].map(([ref,L])=>card(by.get(ref),L)).join('')}</div>`}).join('');
     more=false}
   else{$('out').innerHTML=r.length?`<div class="grid">${r.slice(0,lim).map(p=>card(p)).join('')}</div>`:'<div class="empty">Aucun produit.</div>';
@@ -305,7 +317,7 @@ async function exporter(){const bt=$('selx'),t0=bt.textContent;bt.disabled=true;
   finally{bt.disabled=false;bt.textContent=t0}}
 document.querySelector('[data-cf]').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;S.cf=S.cf.includes(c)?S.cf.filter(x=>x!==c):[...S.cf,c];lim=60;$('scr').scrollTop=0;run()});
 const openRef=e=>{const el=e.target.closest('[data-r]');if(el)detail(el.dataset.r)};$('out').addEventListener('click',openRef);$('out').addEventListener('keydown',e=>{if(e.key==='Enter')openRef(e)});
-$('reset').addEventListener('click',()=>{S={st:'',ent:'',fam:'',cf:[]};['q','mq','pmin','pmax'].forEach(id=>$(id).value='');$('so').value='az';lim=60;run()});
+$('reset').addEventListener('click',()=>{S={st:'',ent:'',fam:'',cf:[],mo:''};['q','mq','pmin','pmax'].forEach(id=>$(id).value='');$('so').value='az';lim=60;run()});
 $('fbtn').addEventListener('click',()=>$('side').classList.toggle('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('#side,#fbtn'))$('side').classList.remove('open')});
 try{const s=JSON.parse(localStorage.getItem('imlf3')||'null');if(s){S=Object.assign(S,s.S||{});if(!Array.isArray(S.cf))S.cf=[];$('q').value=s.q||'';$('so').value=s.so||'az';setTimeout(()=>{$('mq').value=s.mq||'';run()},0)}}catch(e){}
